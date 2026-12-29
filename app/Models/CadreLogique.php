@@ -175,71 +175,78 @@ class CadreLogique extends Model
 		return $this->hasOne(ComposanteProduit::class, 'produit_id');
 	}
 	
-	public function getCheminCompletAttribute_v0()
-	{
-		$hierarchie = [];
-		$courant = $this;
-
-		while ($courant) {
-			array_unshift($hierarchie, $courant->intitule);
-			$courant = $courant->parent;
-		}
-
-		return implode(' -> ', $hierarchie);
-	}
-	
-	public function getCheminCompletAttribute_nok()
-	{
-		$hierarchie = [];
-
-		// Recherche du cadre de développement associé
-		$cadreDeveloppement = $this->orientations()
-			->with('cadreDeveloppement')
-			->first()?->cadreDeveloppement;
-
-		if ($cadreDeveloppement) {
-			$hierarchie[] = $cadreDeveloppement->intitule;
-		}
-
-		// Construction de la hiérarchie des cadres logiques
-		$courant = $this;
-
-		while ($courant) {
-			$hierarchie[] = $courant->intitule;
-			$courant = $courant->parent;
-		}
-
-		return implode(' -> ', $hierarchie);
-	}
-	
 	public function getCheminCompletAttribute()
 	{
-		$hierarchie = [];
-
-		// Remonter jusqu'à la racine
-		$racine = $this;
-
-		while ($racine->parent) {
-			$racine = $racine->parent;
-		}
-
-		// Cadre de développement associé à la racine
-		$orientation = $racine->orientations()->with('cadreDeveloppement')->first();
-
-		if ($orientation && $orientation->cadreDeveloppement) {
-			$hierarchie[] = $orientation->cadreDeveloppement->intitule;
-		}
-
-		// Construire la hiérarchie depuis la racine jusqu'au nœud courant
-		$courant = $this;
-		$niveaux = [];
-
-		while ($courant) {
-			array_unshift($niveaux, $courant->intitule);
-			$courant = $courant->parent;
-		}
-
-		return implode(' -> ', array_merge($hierarchie, $niveaux));
+		return static::cheminCompletDepuisId($this->id) ?? $this->intitule;
 	}
-	
+
+	/**
+	 * Chemin complet ("Cadre de développement -> Axe -> Résultat -> Produit") pour UN nœud.
+	 *
+	 * OPTIMISATION : l'ancienne implémentation remontait le parent une relation à la fois (autant de
+	 * requêtes que de niveaux), DEUX fois de suite (une pour trouver la racine, une pour reconstruire
+	 * le chemin), plus une requête sur orientations()->with('cadreDeveloppement'). Utilisée dans une
+	 * boucle (ex. projet/show avec plusieurs cadres logiques), cela multipliait les requêtes par le
+	 * nombre de cadres affichés et par leur profondeur.
+	 *
+	 * Ici, une unique requête SQL récursive (CTE) reconstruit le chemin en une fois. Pour afficher le
+	 * chemin de PLUSIEURS cadres à la suite, préférer cheminsCompletsMap() (une seule requête pour tous,
+	 * quel que soit leur nombre).
+	 */
+	public static function cheminCompletDepuisId(int $id): ?string
+	{
+		return static::cheminsCompletsMap([$id])[$id] ?? null;
+	}
+
+	/**
+	 * Calcule le chemin complet de plusieurs cadres logiques en UNE seule requête (quels que soient
+	 * leur nombre et leur profondeur), au lieu d'appeler l'accessor chemin_complet en boucle.
+	 *
+	 * Exemple d'utilisation dans un contrôleur avant d'envoyer les données à la vue :
+	 *   $chemins = CadreLogique::cheminsCompletsMap($cadres->pluck('id'));
+	 *   // puis dans la vue : {{ $chemins[$cadre->id] ?? $cadre->intitule }}
+	 *
+	 * @param  iterable<int>  $ids  identifiants des cadres logiques dont on veut le chemin
+	 * @return array<int, string>   [id => chemin complet]
+	 */
+	public static function cheminsCompletsMap(iterable $ids): array
+	{
+		$ids = collect($ids)->filter()->unique()->values();
+		if ($ids->isEmpty()) {
+			return [];
+		}
+
+		$rows = DB::select(<<<'SQL'
+			WITH RECURSIVE chemin AS (
+				SELECT cl.id, cl.cadre_logique_id, cl.intitule::text AS chemin, cl.id AS racine_id
+				FROM cadre_logiques cl
+				WHERE cl.cadre_logique_id IS NULL AND cl.deleted_on IS NULL
+
+				UNION ALL
+
+				SELECT c.id, c.cadre_logique_id, p.chemin || ' -> ' || c.intitule, p.racine_id
+				FROM cadre_logiques c
+				JOIN chemin p ON c.cadre_logique_id = p.id
+				WHERE c.deleted_on IS NULL
+			)
+			SELECT chemin.id, chemin.chemin, cd.intitule AS cadre_developpement
+			FROM chemin
+			LEFT JOIN orientation_cadre_developpements ocd
+				ON ocd.cadre_logique_id = chemin.racine_id AND ocd.deleted_on IS NULL
+			LEFT JOIN cadre_developpements cd
+				ON cd.id = ocd.cadre_developpement_id AND cd.deleted_on IS NULL
+			WHERE chemin.id = ANY(:ids)
+			SQL,
+			['ids' => '{' . $ids->implode(',') . '}']
+		);
+
+		$map = [];
+		foreach ($rows as $row) {
+			$map[(int) $row->id] = $row->cadre_developpement
+				? ($row->cadre_developpement . ' -> ' . $row->chemin)
+				: $row->chemin;
+		}
+
+		return $map;
+	}
 }

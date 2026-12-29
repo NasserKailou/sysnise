@@ -38,10 +38,10 @@
          ============================================================ --}}
     <h2 class="h4 mt-4">I. Pilotage et audits</h2>
 
-    {{-- 3.1 Fonctionnement de l'organe d'orientation/pilotage --}}
+    {{-- Fonctionnement de l'organe d'orientation/pilotage --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span>3.1 Fonctionnement de l'organe d'orientation/pilotage</span>
+            <span>Fonctionnement de l'organe d'orientation/pilotage</span>
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#sessionModal">
                 + Ajouter une session
             </button>
@@ -149,10 +149,10 @@
         </div>
     </div>
 
-    {{-- 3.2 Audits --}}
+    {{-- Audits --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span>3.2 Audits des comptes du projet</span>
+            <span>Audits des comptes du projet</span>
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#auditExerciceModal">
                 + Ajouter un exercice comptable
             </button>
@@ -271,10 +271,10 @@
          ============================================================ --}}
     <h2 class="h4 mt-4">II. Problèmes rencontrés, solutions proposées et recommandations</h2>
 
-    {{-- IV.1 Problèmes rencontrés et solutions proposées --}}
+    {{-- Problèmes rencontrés et solutions proposées --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span>IV.1 Problèmes rencontrés et solutions proposées</span>
+            <span>Problèmes rencontrés et solutions proposées</span>
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#problemeModal">
                 + Ajouter un problème
             </button>
@@ -342,10 +342,10 @@
         </div>
     </div>
 
-    {{-- IV.2 Recommandations --}}
+    {{-- Recommandations --}}
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
-            <span>IV.2 Recommandations</span>
+            <span>Recommandations</span>
             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#recommandationModal">
                 + Ajouter une recommandation
             </button>
@@ -371,6 +371,41 @@
             @empty
                 <p class="text-muted">Aucune recommandation enregistrée.</p>
             @endforelse
+        </div>
+    </div>
+	
+	{{-- Pièces jointes --}}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Pièces jointes</span>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#pieceJointeModal">
+                + Ajouter une pièce jointe
+            </button>
+        </div>
+        <div class="card-body">
+            <table class="dataTable table table-bordered table-striped">
+				<thead>
+					<tr>
+						<th>Intitulé</th>
+						<th class="text-center table-icons">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach($projet->pieceJointeProjets as $piece)
+					<tr>
+						<td>{{ $piece->intitule }}</td>
+						<td class="text-center table-icons">
+							<a href="{{ asset('storage/'.$piece->fichier) }}" target="_blank" class="btn btn-sm btn-success"><i class="fa fa-download"></i></a>
+							<form action="{{ route('projets.piece_jointe_projets.destroy', [$projet->id, $piece->id]) }}" method="POST" style="display:inline-block;">
+								@csrf
+								@method('DELETE')
+								<button class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression ?')"><i class="fa fa-trash"></i></button>
+							</form>
+						</td>
+					</tr>
+					@endforeach
+				</tbody>
+			</table>
         </div>
     </div>
 
@@ -485,6 +520,38 @@
             </div>
         </div>
     </div>
+	
+	{{-- Modale : nouvelle pièce jointe --}}
+    <div class="modal fade" id="pieceJointeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('projets.governance.recommandations.store', $projet) }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title">Ajouter une recommandation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Adressée à</label>
+                            <input type="text" name="destinataire" class="form-control"
+                                   placeholder="Ex : Structures partenaires de mise en œuvre, MAGEL…" required>
+                        </div>
+                        <div>
+                            <label class="form-label">Libellé de la recommandation</label>
+                            <textarea name="libelle" class="form-control" rows="3" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+	
+	
 
 </div>
 @endsection
@@ -493,7 +560,4 @@
     Rappel : le layout parent (layouts.app) doit charger Bootstrap 5
     (CSS + bundle JS incluant Popper) et Alpine.js, par exemple via CDN :
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
---}}
+            --}}

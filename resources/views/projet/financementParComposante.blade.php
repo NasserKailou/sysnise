@@ -174,9 +174,9 @@
                             <tr>
                                 <td class="text-left">{{ $financement->composante->intitule ?? '-'  }}</td>
 								<td class="text-left">{{ $financement->montant ?? '-' }}</td>
-								<td class="text-left">{{ $financement?->budgetsAnnuelsPrevus()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement?->budgetsAnnuels()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement?->budgetsAnnuelsDepenses()->sum('montant') ?? 0  }}</td>
+								<td class="text-left">{{ $financement->total_prevu ?? 0 }}</td>
+                                <td class="text-left">{{ $financement->total_budgetise ?? 0 }}</td>{{-- withSum, plus de requête par ligne --}}
+                                <td class="text-left">{{ $financement->total_depense ?? 0 }}</td>
 								
 								<td class="text-center table-icons">
                                     <a href="{{ route('projets.financementParComposante.edit', [$projet->id,$financement?->composante->id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>

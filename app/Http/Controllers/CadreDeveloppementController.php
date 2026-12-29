@@ -196,7 +196,18 @@ public function dissocier($associationId)
 	public function financementParBailleur(Request $request, CadreDeveloppement $cadreDeveloppement)
     {
 		$bailleurs = Bailleur::whereNull('deleted_on')->get();
-		$financementParBailleurs = CD_FinancementParBailleur::where('cadre_developpement_id', $cadreDeveloppement->id)->whereNotNull('bailleur_id')->whereNull('deleted_on')->get();
+
+		// OPTIMISATION : withSum() calcule les montants approuvés/décaissés de chaque ligne en 2 requêtes
+		// agrégées au total, au lieu de 3 requêtes exécutées séparément DANS LA VUE pour chaque ligne
+		// (montantMobilises()->sum() x2 + montantConsommes()->sum() x1 par financement affiché).
+		$financementParBailleurs = CD_FinancementParBailleur::where('cadre_developpement_id', $cadreDeveloppement->id)
+			->whereNotNull('bailleur_id')
+			->whereNull('deleted_on')
+			->with('bailleur')
+			->withSum(['montantMobilises as total_mobilise' => fn ($q) => $q->whereNull('deleted_on')], 'montant')
+			->withSum(['montantConsommes as total_consomme' => fn ($q) => $q->whereNull('deleted_on')], 'montant')
+			->get();
+
 		return view('cadreDeveloppement.financementParBailleur', [
             'cadreDeveloppement' => $cadreDeveloppement,
 			'financementParBailleurs' => $financementParBailleurs,

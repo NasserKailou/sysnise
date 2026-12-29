@@ -236,35 +236,27 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach($projet->planFinancements as $financement)
+                            @foreach($planFinancements as $financement)
                             <tr>
-                                <td class="text-left">{{ $financement->pivot->composante->intitule ?? '-'  }}</td>
-								<td class="text-left">{{ $financement->pivot->bailleur->intitule ?? '-' }}</td>
-								<td class="text-left">{{ $financement->pivot->natureFinancement->intitule ?? '-' }}</td>
-								<td class="text-left">{{ $financement->pivot->montant ?? '-' }}</td>
-                                
-								@php
-									$planFinancement = \App\Models\PlanFinancement::where([
-										'projet_id'             => $projet->id,
-										'source_financement_id' => $financement->id,
-										'bailleur_id'           => $financement->pivot->bailleur->id,
-										'statut_financement_id' => $financement->pivot->statutFinancement->id,
-										'nature_financement_id' => $financement->pivot->natureFinancement->id,
-										'composante_id'         => $financement->pivot->composante->id,
-										'categorie_depense_id'  => $financement->pivot->categorieDepense->id,
-										
-									])->first();
-								@endphp
-								<td class="text-left">{{ $planFinancement?->budgetsAnnuels()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $planFinancement?->budgetsAnnuelsPrevus()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $planFinancement?->budgetsAnnuelsDepenses()->sum('montant') ?? 0  }}</td>
+                                {{-- CORRECTIF : la boucle utilisait $financement->pivot->..., qui n'existe pas
+                                     (planFinancements() est un hasMany, pas une relation belongsToMany avec pivot).
+                                     On utilise maintenant $planFinancements (chargé par le contrôleur avec
+                                     eager loading + withSum), ce qui élimine aussi la sous-requête
+                                     PlanFinancement::where(...)->first() + 3 sum() qui s'exécutaient PAR LIGNE. --}}
+                                <td class="text-left">{{ $financement->composante->intitule ?? '-' }}</td>
+								<td class="text-left">{{ $financement->bailleur->intitule ?? '-' }}</td>
+								<td class="text-left">{{ $financement->natureFinancement->intitule ?? '-' }}</td>
+								<td class="text-left">{{ $financement->montant ?? '-' }}</td>
+								<td class="text-left">{{ $financement->total_budgetise ?? 0 }}</td>
+                                <td class="text-left">{{ $financement->total_prevu ?? 0 }}</td>
+                                <td class="text-left">{{ $financement->total_depense ?? 0 }}</td>
 								
 								<td class="text-center table-icons">
-                                    <a href="{{ route('projets.planFinancements.edit', [$projet->id,$financement->pivot->composante_id,$financement->pivot->source_financement_id,$financement->pivot->bailleur_id,$financement->pivot->categorie_depense_id,$financement->pivot->nature_financement_id,$financement->pivot->statut_financement_id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>
-									<a href="{{ route('projets.planFinancements.budgetAnnuel', [$projet->id,$financement->pivot->composante_id,$financement->pivot->source_financement_id,$financement->pivot->bailleur_id,$financement->pivot->categorie_depense_id,$financement->pivot->nature_financement_id,$financement->pivot->statut_financement_id]) }}" class="btn btn-sm btn-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant budgétisé"><i class="fa fa-hand-holding-dollar"></i></a>
-									<a href="{{ route('projets.planFinancements.budgetAnnuelPrevu', [$projet->id,$financement->pivot->composante_id,$financement->pivot->source_financement_id,$financement->pivot->bailleur_id,$financement->pivot->categorie_depense_id,$financement->pivot->nature_financement_id,$financement->pivot->statut_financement_id]) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant prévu"><i class="fa fa-money-bill-wave"></i></a>
-									<a href="{{ route('projets.planFinancements.budgetAnnuelDepense', [$projet->id,$financement->pivot->composante_id,$financement->pivot->source_financement_id,$financement->pivot->bailleur_id,$financement->pivot->categorie_depense_id,$financement->pivot->nature_financement_id,$financement->pivot->statut_financement_id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant dépensé"><i class="fa fa-arrow-trend-down"></i></a>
-									<form action="{{ route('projets.planFinancements.destroy',[$projet->id,$financement->pivot->composante_id,$financement->pivot->source_financement_id,$financement->pivot->bailleur_id,$financement->pivot->categorie_depense_id,$financement->pivot->nature_financement_id,$financement->pivot->statut_financement_id]) }}" method="POST" style="display:inline-block;">
+                                    <a href="{{ route('projets.planFinancements.edit', [$projet->id,$financement->composante_id,$financement->source_financement_id,$financement->bailleur_id,$financement->categorie_depense_id,$financement->nature_financement_id,$financement->statut_financement_id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>
+									<a href="{{ route('projets.planFinancements.budgetAnnuel', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant budgétisé"><i class="fa fa-hand-holding-dollar"></i></a>
+									<a href="{{ route('projets.planFinancements.budgetAnnuelPrevu', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant prévu"><i class="fa fa-money-bill-wave"></i></a>
+									<a href="{{ route('projets.planFinancements.budgetAnnuelDepense', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant dépensé"><i class="fa fa-arrow-trend-down"></i></a>
+									<form action="{{ route('projets.planFinancements.destroy',[$projet->id,$financement->id]) }}" method="POST" style="display:inline-block;">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-sm btn-danger" onclick="return confirm('Confirmer la suppression ?')"><i class="fa fa-trash"></i></button>

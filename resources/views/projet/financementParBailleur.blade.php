@@ -67,9 +67,9 @@
                             <tr>
                                 <td class="text-left">{{ $financement->bailleur?->intitule }}</td>
 								<td class="text-left">{{ number_format($financement->montant, 0, ',', ' ') }} FCFA</td>
-								<td class="text-left">{{ $financement?->budgetsAnnuelsPrevus()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement?->budgetsAnnuels()->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement?->budgetsAnnuelsDepenses()->sum('montant') ?? 0  }}</td>
+								<td class="text-left">{{ $financement->total_prevu ?? 0 }}</td>
+                                <td class="text-left">{{ $financement->total_budgetise ?? 0 }}</td>{{-- withSum, plus de requête par ligne --}}
+                                <td class="text-left">{{ $financement->total_depense ?? 0 }}</td>
                                 <td class="text-center table-icons">
 									<a href="{{ route('projets.financementParBailleur.edit', [$projet->id,$financement?->bailleur->id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>
 									<a href="{{ route('projets.planFinancements.budgetAnnuelPrevu', [$projet->id,$financement?->id]) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant prévu"><i class="fa fa-money-bill-wave"></i></a>
@@ -116,7 +116,6 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
 $(document).ready(function() {
     // Détecter le choix "Autre à préciser"

@@ -283,7 +283,7 @@
 </div>
 
 @push('css')
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="{{ asset('vendor/sysnise/css/datatables1/dataTables.bootstrap5.min.css') }}">
 <style>
     .dashboard-header {
         background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
@@ -522,9 +522,9 @@
 @endpush
 
 @push('js')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="{{ asset('vendor/sysnise/js/chart.umd.min.js') }}"></script>
+<script src="{{ asset('vendor/sysnise/js/datatables1/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/sysnise/js/datatables1/dataTables.bootstrap5.min.js') }}"></script>
 <script>
     // Horloge en temps réel
     function updateClock() {

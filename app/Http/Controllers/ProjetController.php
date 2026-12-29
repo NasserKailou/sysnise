@@ -621,8 +621,18 @@ class ProjetController extends Controller
 		$natureFinancements = NatureFinancement::whereNull('deleted_on')->get();
 		$statutFinancements = StatutFinancement::whereNull('deleted_on')->get();
 		$categorieDepenses = CategorieDepense::whereNull('deleted_on')->get();
-		$planFinancements = ProjetProjetPlanFinancement::where('projet_id', $projet->id)->get();
-		
+		// CORRECTIF : le code appelait `ProjetProjetPlanFinancement`, une classe qui n'existe nulle part
+		// dans le projet (seule `ProjetPlanFinancement` est importée en haut du fichier) -> cette page
+		// levait une erreur fatale "Class not found" à chaque affichage. Utilisation du bon modèle.
+		// OPTIMISATION : eager loading des relations affichées (bailleur, composante, nature, statut) +
+		// withSum() pour les 3 montants budgétaires, au lieu que la vue exécute une sous-requête
+		// \App\Models\PlanFinancement::where(...)->first() PUIS 3 sum() PAR LIGNE affichée.
+		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)
+			->with(['bailleur', 'composante', 'natureFinancement', 'statutFinancement', 'sourceFinancement', 'categorieDepense'])
+			->withSum('budgetsAnnuels as total_budgetise', 'montant')
+			->withSum('budgetsAnnuelsPrevus as total_prevu', 'montant')
+			->withSum('budgetsAnnuelsDepenses as total_depense', 'montant')
+			->get();
 
 		return view('projet.planFinancements', [
             'projet' => $projet,
@@ -653,7 +663,20 @@ class ProjetController extends Controller
 		$composanteId = $request->composante_ids;
 		
 		//updateExistingPivot;
-		$projet->planFinancements()->attach($data['source_financement_id'], ['bailleur_id' => $data['bailleur_id'], 'statut_financement_id' => $data['statut_financement_id'], 'nature_financement_id' => $data['nature_financement_id'], 'composante_id' => $composanteId, 'categorie_depense_id' => $data['categorie_depense_id'], 'montant' => $data['montant'],]);
+		// CORRECTIF : planFinancements() est un hasMany (ProjetPlanFinancement a son propre id, ce n'est
+		// pas une table pivot malgré le nom de sa classe parente) : ->attach() n'existe pas sur un hasMany
+		// et levait une erreur fatale "Call to undefined method ... HasMany::attach()" à chaque
+		// enregistrement. Remplacé par ->create(), comme le fait déjà le reste de ce contrôleur
+		// (financementParComposante, financementParCategorieDepense, financementParBailleur).
+		$projet->planFinancements()->create([
+			'source_financement_id' => $data['source_financement_id'],
+			'bailleur_id' => $data['bailleur_id'],
+			'statut_financement_id' => $data['statut_financement_id'],
+			'nature_financement_id' => $data['nature_financement_id'],
+			'composante_id' => $composanteId,
+			'categorie_depense_id' => $data['categorie_depense_id'],
+			'montant' => $data['montant'],
+		]);
 		
         return redirect()->back()->with('success', 'plan de fiancement  ajoutée avec succès.');
     
@@ -1037,7 +1060,13 @@ class ProjetController extends Controller
 	public function financementParComposante(Request $request, Projet $projet)
     {
 		$composantes = Composante::where('projet_id', $projet->id)->get();
-		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('composante_id')->get();
+		// OPTIMISATION : withSum() au lieu de 3 sum() par ligne exécutés dans la vue
+		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('composante_id')
+			->with('composante')
+			->withSum('budgetsAnnuels as total_budgetise', 'montant')
+			->withSum('budgetsAnnuelsPrevus as total_prevu', 'montant')
+			->withSum('budgetsAnnuelsDepenses as total_depense', 'montant')
+			->get();
 		
 
 		return view('projet.financementParComposante', [
@@ -1126,7 +1155,13 @@ class ProjetController extends Controller
 	public function financementParCategorieDepense(Request $request, Projet $projet)
     {
 		$categorieDepenses = CategorieDepense::whereNull('deleted_on')->get();
-		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('categorie_depense_id')->get();
+		// OPTIMISATION : withSum() au lieu de 3 sum() par ligne exécutés dans la vue
+		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('categorie_depense_id')
+			->with('categorieDepense')
+			->withSum('budgetsAnnuels as total_budgetise', 'montant')
+			->withSum('budgetsAnnuelsPrevus as total_prevu', 'montant')
+			->withSum('budgetsAnnuelsDepenses as total_depense', 'montant')
+			->get();
 		return view('projet.financementParCategorieDepense', [
             'projet' => $projet,
 			'planFinancements' => $planFinancements,
@@ -1211,7 +1246,13 @@ class ProjetController extends Controller
 	public function financementParBailleur(Request $request, Projet $projet)
     {
 		$bailleurs = Bailleur::whereNull('deleted_on')->get();
-		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('bailleur_id')->get();
+		// OPTIMISATION : withSum() au lieu de 3 sum() par ligne exécutés dans la vue
+		$planFinancements = ProjetPlanFinancement::where('projet_id', $projet->id)->whereNotNull('bailleur_id')
+			->with('bailleur')
+			->withSum('budgetsAnnuels as total_budgetise', 'montant')
+			->withSum('budgetsAnnuelsPrevus as total_prevu', 'montant')
+			->withSum('budgetsAnnuelsDepenses as total_depense', 'montant')
+			->get();
 		
 		return view('projet.financementParBailleur', [
             'projet' => $projet,

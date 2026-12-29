@@ -4,24 +4,19 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Usage : ->middleware("role:admin")  ou  ->middleware("role:admin|editeur")
+ */
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-    /*public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string ...$roles)
     {
-        return $next($request);
-    }*/
-	
-	public function handle(Request $request, Closure $next, $role)
-    {
-        if (!$request->user() || $request->user()->role !== $role) {
-            abort(403, 'Accès interdit');
+        $user = $request->user();
+        $names = collect($roles)->flatMap(fn ($r) => explode("|", $r))->filter()->all();
+
+        if (! $user || ! ($user->isSuperAdmin() || $user->hasRole($names))) {
+            abort(403, "Accès refusé.");
         }
 
         return $next($request);

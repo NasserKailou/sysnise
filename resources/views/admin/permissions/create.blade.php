@@ -1,17 +1,12 @@
 @extends('admin.layout')
+@section('title', 'Nouvelle fonctionnalité')
 
 @section('content')
-<h3>Nouvelle permission</h3>
+<h3>Créer une fonctionnalité</h3>
 <form method="POST" action="{{ route('admin.permissions.store') }}">
   @csrf
-  <div class="mb-3">
-    <label>Nom</label>
-    <input name="name" class="form-control" required>
-  </div>
-  <div class="mb-3">
-    <label>Label</label>
-    <input name="label" class="form-control">
-  </div>
-  <button class="btn btn-success">Créer</button>
+  @include('admin.permissions._form', ['isEdit' => false])
+  <button class="btn btn-success">Enregistrer</button>
+  <a href="{{ route('admin.permissions.index') }}" class="btn btn-secondary">Annuler</a>
 </form>
 @endsection

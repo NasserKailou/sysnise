@@ -101,7 +101,7 @@
 @endsection
 
 @push('css')
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
+<link rel="stylesheet" href="{{ asset('vendor/sysnise/css/datatables1/dataTables.bootstrap5.min.css') }}">
 <style>
 :root{--navy:#061a2b;--navy2:#0b2942;--card:#102f48;--card2:#123a59;--blue:#1683d8;--cyan:#27b7e8;--green:#27c47a;--orange:#f5a623;--red:#ef5350;--text:#f5faff;--muted:#9cb3c7;--line:rgba(255,255,255,.11)}
 .sys-dashboard{margin:-1rem;min-height:calc(100vh - 60px);padding:22px;background:radial-gradient(circle at 10% 0%,rgba(22,131,216,.18),transparent 30%),linear-gradient(145deg,var(--navy),#071f34 55%,#082944);color:var(--text)}
@@ -133,9 +133,9 @@
 @endpush
 
 @push('js')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="{{ asset('vendor/sysnise/js/chart.umd.min.js') }}"></script>
+<script src="{{ asset('vendor/sysnise/js/datatables1/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/sysnise/js/datatables1/dataTables.bootstrap5.min.js') }}"></script>
 <script>
 (function(){
     const colors={blue:'#1683d8',cyan:'#27b7e8',green:'#27c47a',orange:'#f5a623',red:'#ef5350',purple:'#8b7cf6',muted:'#7f9bad',grid:'rgba(255,255,255,.08)'};

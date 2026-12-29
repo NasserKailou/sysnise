@@ -2504,3 +2504,65 @@ CREATE TABLE gouvernance_recommendations (
     CONSTRAINT gouvernance_recommendations_projet_gouvernance_id_foreign
         FOREIGN KEY (projet_gouvernance_id) REFERENCES projet_gouvernances (id) ON DELETE CASCADE
 );  
+
+---------------------------
+BEGIN;
+
+-- 1) Permissions : regroupement, description, protection, origine automatique
+ALTER TABLE permissions ADD COLUMN IF NOT EXISTS module      varchar(191);
+ALTER TABLE permissions ADD COLUMN IF NOT EXISTS description text;
+ALTER TABLE permissions ADD COLUMN IF NOT EXISTS is_system   boolean NOT NULL DEFAULT false;
+ALTER TABLE permissions ADD COLUMN IF NOT EXISTS is_auto     boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS permissions_module_index ON permissions (module);
+
+-- 2) Roles : description, protection
+ALTER TABLE roles ADD COLUMN IF NOT EXISTS description text;
+ALTER TABLE roles ADD COLUMN IF NOT EXISTS is_system   boolean NOT NULL DEFAULT false;
+
+-- 3) Utilisateurs : suppression logique (deja present dans script_db.sql)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deleted_on timestamp NULL;
+
+-- 4) Correspondance route -> fonctionnalite (permission_id NULL = route libre)
+CREATE TABLE IF NOT EXISTS route_permissions
+(
+    id            BIGSERIAL PRIMARY KEY,
+    route_key     varchar(255) NOT NULL,
+    permission_id bigint NULL,
+    created_at    timestamp DEFAULT CURRENT_TIMESTAMP,
+    updated_at    timestamp DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT route_permissions_route_key_unique UNIQUE (route_key),
+    CONSTRAINT route_permissions_permission_id_foreign FOREIGN KEY (permission_id)
+        REFERENCES permissions (id) MATCH SIMPLE
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+-- 5) Donnees systeme : role admin + permission "administration"
+UPDATE roles
+   SET is_system = true,
+       label = CASE WHEN label IS NULL OR label = name THEN 'Super administrateur' ELSE label END
+ WHERE name = 'admin';
+
+UPDATE permissions
+   SET is_system = true,
+       module = 'administration',
+       label = 'Acc' || chr(232) || 's ' || chr(224) || ' l''espace d''administration'
+ WHERE name = 'administration';
+
+INSERT INTO permission_role (permission_id, role_id)
+SELECT p.id, r.id
+  FROM permissions p, roles r
+ WHERE p.name = 'administration' AND r.name = 'admin'
+ON CONFLICT DO NOTHING;
+
+-- 6) Recaler les sequences : script_db.sql a insere des lignes avec un id explicite
+--    (1) sans faire avancer la sequence, ce qui provoquerait une erreur de cle
+--    dupliquee a la premiere creation depuis l'interface.
+SELECT setval(pg_get_serial_sequence('users',       'id'), COALESCE((SELECT MAX(id) FROM users),       0) + 1, false);
+SELECT setval(pg_get_serial_sequence('roles',       'id'), COALESCE((SELECT MAX(id) FROM roles),       0) + 1, false);
+SELECT setval(pg_get_serial_sequence('permissions', 'id'), COALESCE((SELECT MAX(id) FROM permissions), 0) + 1, false);
+
+COMMIT;
+
+-- Ensuite : php artisan access:sync
+-- (reference les routes protegees et cree les fonctionnalites correspondantes)
