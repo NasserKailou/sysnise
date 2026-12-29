@@ -28,7 +28,9 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+            //return redirect()->intended('/');
+			// Charte SysNISE : après connexion, on arrive sur le choix du module
+            return redirect()->intended(route('modules.choix'));
         }
 
         return back()->withErrors([

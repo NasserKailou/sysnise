@@ -11,8 +11,17 @@ use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AccessMatrixController;
 use App\Http\Controllers\Admin\RoutePermissionController;
+use App\Http\Controllers\Admin\UserRoleController;
 
-Route::middleware(['auth', 'route.permission'])->group(function () {
+Route::middleware(['auth'])->group(function () {
+	// Charte SysNISE : espace de travail (choix du module, accueils des modules, tableaux de bord)
+	Route::get('/modules', [App\Http\Controllers\ModuleController::class, 'choix'])->name('modules.choix');
+	Route::get('/modules/cadres', [App\Http\Controllers\ModuleController::class, 'cadres'])->name('modules.cadres');
+	Route::get('/modules/projets', [App\Http\Controllers\ModuleController::class, 'projets'])->name('modules.projets');
+	Route::get('/modules/apd', [App\Http\Controllers\ModuleController::class, 'apd'])->name('modules.apd');
+	Route::get('/tableau-de-bord', [App\Http\Controllers\TableauBordController::class, 'global'])->name('tableau_bord.global');
+	Route::get('/tableau-de-bord/projet/{projet}', [App\Http\Controllers\TableauBordController::class, 'projet'])->whereNumber('projet')->name('tableau_bord.projet');
+
 	// Tableau de bord
 	Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard.index');
 	Route::get('/dashboard/export/projets', [App\Http\Controllers\DashboardController::class, 'exportProjetsFichierPlat'])->name('dashboard.export.projets');
@@ -49,7 +58,7 @@ Route::middleware(['auth', 'route.permission'])->group(function () {
         Route::post('/recommandations', [ProjetGovernanceController::class, 'storeRecommandation'])->name('recommandations.store');
         Route::delete('/recommandations/{recommandation}', [ProjetGovernanceController::class, 'destroyRecommandation'])->name('recommandations.destroy');
     });
-	/*Route::prefix('projets/{projet}/gouvernance')
+	Route::prefix('projets/{projet}/gouvernance')
     ->name('projets.gouvernance.')
     // ->middleware(['auth']) // à activer selon votre logique d'authentification
     ->group(function () {
@@ -59,7 +68,7 @@ Route::middleware(['auth', 'route.permission'])->group(function () {
         Route::get('/edit', [App\Http\Controllers\ProjetGouvernanceController::class, 'edit'])->name('edit');
         Route::put('/', [App\Http\Controllers\ProjetGouvernanceController::class, 'update'])->name('update');
         Route::delete('/', [App\Http\Controllers\ProjetGouvernanceController::class, 'destroy'])->name('destroy');
-    });*/
+    });
 	
 	// Projets
 	//Route::get('/', [App\Http\Controllers\ProjetController::class, 'index'])->name('projets.index');
@@ -398,22 +407,11 @@ Route::prefix('projets/{projet}')->name('projets.')->group(function () {
 
 	
 });
-// Administration : utilisateurs, rôles, fonctionnalités (permissions) et droits dynamiques
-Route::middleware(['auth', 'permission:administration'])->prefix('admin')->name('admin.')->group(function () {
-    Route::redirect('/', '/admin/users')->name('home');
-
-    Route::resource('users', UserController::class)->except(['show']);
-    Route::post('users/{id}/restore', [UserController::class, 'restore'])->name('users.restore');
-
-    Route::resource('roles', RoleController::class)->except(['show']);
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('roles', RoleController::class);
     Route::resource('permissions', PermissionController::class)->except(['show']);
-
-    Route::get('access/matrix', [AccessMatrixController::class, 'index'])->name('access.matrix');
-    Route::put('access/matrix', [AccessMatrixController::class, 'update'])->name('access.matrix.update');
-
-    Route::get('access/routes', [RoutePermissionController::class, 'index'])->name('access.routes');
-    Route::put('access/routes', [RoutePermissionController::class, 'update'])->name('access.routes.update');
-    Route::post('access/sync', [RoutePermissionController::class, 'sync'])->name('access.sync');
+    Route::get('users', [UserRoleController::class, 'index'])->name('users.index');
+    Route::post('users/{user}/roles', [UserRoleController::class, 'updateRoles'])->name('users.updateRoles');
 });
 
 // Routes de connexion

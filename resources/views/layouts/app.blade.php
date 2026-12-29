@@ -7,44 +7,33 @@
 
     <title>{{ config('app.name', 'SysNISE') }}</title>
 	 
-    @php
-        // URL d'un asset avec empreinte de version (cache navigateur longue durée + invalidation auto)
-        $av = fn (string $p) => asset($p) . '?v=' . (@filemtime(public_path($p)) ?: 1);
-    @endphp
+    <!-- Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
 
-    <!-- Polices préchargées (auto-hébergées : plus aucun appel externe bloquant) -->
-    <link rel="preload" href="{{ asset('vendor/sysnise/css/fontawesome6/webfonts/fa-solid-900.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('vendor/sysnise/css/source-sans-pro/files/source-sans-pro-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-
-    <!-- Police Source Sans Pro (locale) -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/source-sans-pro/source-sans-pro.css') }}">
+    <!-- Styles AdminLTE -->
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}">
 
     <!-- AdminLTE CSS -->
-    <link rel="stylesheet" href="{{ $av('vendor/adminlte/dist/css/adminlte.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/adminlte/dist/css/adminlte.min.css') }}">
 
-    <!-- Thème SysNISE : référencé seulement s'il existe (un asset manquant relance tout Laravel avec artisan serve) -->
-    @if(file_exists(public_path('css/sysnise-theme1.css')))
-        <link rel="stylesheet" href="{{ $av('css/sysnise-theme1.css') }}">
-    @endif
+    <!-- Google Font: Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
 
-    <!-- Styles personnalisés des vues -->
+    <!-- Styles personnalisés -->
     @stack('css')
-
-    <!-- Font Awesome 6 (remplace FA5 local + FA6 CDN) -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/fontawesome6/css/all.min.css') }}">
-    <!-- zTree -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/ztree/zTreeStyle.css') }}">
-    <!-- Bootstrap 5 -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/bootstrap.min.css') }}">
-    <!-- Bootstrap Icons 1.11.3 -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/bootstrap-icons/bootstrap-icons.min.css') }}">
-    <!-- DataTables 2.1.6 + Responsive + Buttons (bootstrap 5) -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/datatables.bundle.min.css') }}">
-    <!-- Select2 -->
-    <link rel="stylesheet" href="{{ $av('vendor/sysnise/css/select2.min.css') }}">
-
-    <!-- jQuery 3.7.1 (local) : reste dans le <head> car des vues l'utilisent dans leur contenu -->
-    <script src="{{ $av('vendor/sysnise/js/jquery.min.js') }}"></script>
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+	
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/zTree.v3/3.5.42/css/zTreeStyle/zTreeStyle.min.css" integrity="sha512-W3T+ffBp2PURTmeY0dPZuakhOCElWnf2IJsDJnD/wUXkqrDedFvxxuDURSKU2KpDRym04aB3B9Esl+ti1lTBcg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+	
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+	
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="https://cdn.datatables.net/v/bs5/dt-2.1.6/r-3.0.3/datatables.min.css" rel="stylesheet"/>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+	<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+	
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 	
 	<!-- Font Awesome pour les icônes -->
 	
@@ -114,7 +103,9 @@
 </script>
 <!-- End Matomo Code -->
 
-	 
+	<!-- Charte SysNISE : polices puis thème, TOUJOURS en dernier pour l'emporter sur AdminLTE et Bootstrap -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+	<link rel="stylesheet" href="{{ asset('css/sysnise-theme.css') }}">
 </head>
 <body class="hold-transition sidebar-mini">
 <div class="wrapper">
@@ -156,9 +147,32 @@
 
 </div>
 
-<!-- Bundle JS unique (ordre conservé) : Bootstrap 4 (AdminLTE) -> AdminLTE -> DataTables 2.1.6 (+bs5, responsive) -> Bootstrap 5 -> Select2 -> zTree -> Buttons -> JSZip -->
-<script src="{{ $av('vendor/sysnise/js/sysnise.bundle.min.js') }}"></script>
-<script src="{{ $av('vendor/sysnise/js/alpine.min.js') }}" defer></script>
+<!-- Scripts AdminLTE -->
+<!-- jQuery 
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+-->
+<!-- Bootstrap 4 -->
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<!-- AdminLTE -->
+<script src="{{ asset('vendor/adminlte/dist/js/adminlte.min.js') }}"></script>
+
+<!-- Dans l'ordre -->
+<!--
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+-->
+<script src="https://cdn.datatables.net/v/bs5/dt-2.1.6/r-3.0.3/datatables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/zTree.v3/3.5.42/js/jquery.ztree.all.min.js" integrity="sha512-7sGF7QJRDdvZna4GfwsdoY6a8jxCFZTAlL2OFKjmEXZ9mPwzHbKnwDiIy9RI1hYZv+XLtbOew+6slAJahxaH+Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- DataTables Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
 <!-- Scripts personnalisés -->
 @stack('js')
 <script>
