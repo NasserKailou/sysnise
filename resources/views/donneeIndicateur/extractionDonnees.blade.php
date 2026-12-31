@@ -59,9 +59,15 @@
             <div class="ex-onglets" id="exOnglets" role="tablist"></div>
             <div class="ex-barre">
                 <input type="search" id="exRecherche" class="form-control form-control-sm" placeholder="Rechercher…" aria-label="Rechercher dans la liste">
-                <select id="exResultat" class="form-select form-select-sm" aria-label="Filtrer par résultat du cadre"></select>
                 <button type="button" class="btn btn-sm btn-outline-primary" id="exTout">Tout cocher</button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="exRien">Tout décocher</button>
+            </div>
+            <div class="ex-filtre" id="exFiltre">
+                <button type="button" class="form-select form-select-sm" id="exFiltreBouton" aria-expanded="false" aria-controls="exFiltrePanneau">Tous les résultats du cadre</button>
+                <div class="ex-filtre-panneau" id="exFiltrePanneau" hidden>
+                    <input type="search" id="exFiltreRecherche" class="form-control form-control-sm" placeholder="Rechercher un résultat…" aria-label="Rechercher un résultat">
+                    <ul id="exFiltreListe"></ul>
+                </div>
             </div>
             <ul class="ex-liste" id="exListe"></ul>
         </section>

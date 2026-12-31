@@ -13,7 +13,17 @@
 .ex-onglets button[aria-selected="true"] i, .ex-onglets button[aria-selected="true"] small { color: var(--sn-marine-doux); }
 .ex-barre { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
 .ex-barre input { flex: 1 1 180px; width: auto; }
-.ex-barre select { flex: 1 1 220px; width: auto; max-width: 100%; }
+
+/* Filtre par résultat : reste dans la page, les libellés passent à la ligne. */
+.ex-filtre { margin-bottom: 8px; }
+.ex-filtre > button { text-align: left; white-space: normal; height: auto; }
+.ex-filtre-panneau { border: 1px solid var(--sn-trait); border-radius: 10px; margin-top: 4px; padding: 8px; }
+.ex-filtre-panneau ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: min(360px, 55vh); overflow-y: auto; }
+.ex-filtre-panneau li button { display: block; width: 100%; border: 0; background: none; text-align: left; border-radius: 8px; padding: 6px 8px 6px calc(8px + var(--prof, 0) * 16px); font-size: 13px; line-height: 1.35; color: var(--sn-encre); overflow-wrap: anywhere; }
+.ex-filtre-panneau li button:hover, .ex-filtre-panneau li button:focus-visible { background: var(--sn-pale); }
+.ex-filtre-panneau li button[aria-current="true"] { background: var(--sn-marine); color: #fff; }
+.ex-groupe { flex: none; align-self: center; border: 1px solid var(--sn-trait); border-radius: 999px; background: #fff; color: var(--sn-bleu); font-size: 11px; font-weight: 600; padding: 2px 9px; white-space: nowrap; }
+.ex-groupe:hover { background: var(--sn-pale); }
 
 .ex-liste { list-style: none; margin: 0; padding: 0; height: 420px; overflow: auto; }
 .ex-liste li { display: flex; align-items: flex-start; gap: 6px; border-radius: 9px; padding: 1px 6px; }
@@ -36,4 +46,5 @@
 @media (max-width: 767px) {
   .ex-onglets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ex-liste { height: 320px; }
+  .ex-filtre-panneau li button { padding-left: calc(8px + var(--prof, 0) * 8px); }
 }

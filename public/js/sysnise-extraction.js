@@ -8,7 +8,7 @@
     var dims = cfg.dimensions.map(function (d) {
         return $.extend({ choix: new Set(), plies: new Set(), filtre: '' }, d);
     });
-    var courant = dims[0], table = null;
+    var courant = dims[0], table = null, resultat = '';
     var par = function (id) { return document.getElementById(id); };
 
     function el(balise, classe, texte) {
@@ -52,7 +52,7 @@
 
     function visibles() {
         var q = normal(courant.filtre), permis = null;
-        if (courant === dims[0] && par('exResultat').value) permis = indicateursDe(par('exResultat').value);
+        if (courant === dims[0] && resultat) permis = indicateursDe(resultat);
 
         return ordonner(courant.elements, q ? null : courant.plies).filter(function (l) {
             return (!permis || permis.has(l.x.id)) && (!q || normal((l.x.code || '') + ' ' + l.x.nom).indexOf(q) !== -1);
@@ -97,19 +97,59 @@
             c.type = 'checkbox';
             c.checked = courant.choix.has(x.id);
             c.addEventListener('change', function () {
-                /* Cocher une zone coche aussi celles qu'elle contient. */
-                [x].concat(descendants(courant.elements, x.id)).forEach(function (e) {
-                    if (c.checked) courant.choix.add(e.id); else courant.choix.delete(e.id);
-                });
+                /* La case ne concerne que l'élément coché, jamais ses enfants. */
+                if (c.checked) courant.choix.add(x.id); else courant.choix.delete(x.id);
                 dessiner();
             });
             lab.appendChild(c);
             if (x.code) lab.appendChild(el('span', 'ex-code', x.code));
             lab.appendChild(el('span', '', x.nom));
             li.appendChild(lab);
+            if (l.fils) li.appendChild(boutonGroupe(x));
             ul.appendChild(li);
         });
         if (!lignes.length) ul.appendChild(el('li', 'ex-vide', 'Aucun élément à afficher.'));
+    }
+
+    /* Cocher (ou décocher) volontairement tout ce qu'un élément contient. */
+    function boutonGroupe(x) {
+        var d = courant, sous = descendants(d.elements, x.id);
+        var tous = sous.every(function (e) { return d.choix.has(e.id); });
+        var b = el('button', 'ex-groupe', (tous ? '− ' : '+ ') + 'sous-zones (' + nombre(sous.length) + ')');
+        b.type = 'button';
+        b.title = (tous ? 'Décocher' : 'Cocher') + ' les zones contenues dans ' + x.nom;
+        b.addEventListener('click', function () {
+            sous.forEach(function (e) { if (tous) d.choix.delete(e.id); else d.choix.add(e.id); });
+            dessiner();
+        });
+        return b;
+    }
+
+    /* ---------- Filtre par résultat du cadre ---------- */
+    function ouvrirFiltre(ouvert) {
+        par('exFiltrePanneau').hidden = !ouvert;
+        par('exFiltreBouton').setAttribute('aria-expanded', String(ouvert));
+    }
+
+    function listeFiltre() {
+        var ul = par('exFiltreListe'), q = normal(par('exFiltreRecherche').value);
+        var lignes = [{ x: { id: '', nom: 'Tous les résultats du cadre' }, prof: 0 }].concat(ordonner(cfg.resultats));
+        ul.textContent = '';
+        lignes.forEach(function (l) {
+            if (q && normal(l.x.nom).indexOf(q) === -1) return;
+            var li = el('li'), b = el('button', '', l.x.nom);
+            b.type = 'button';
+            b.style.setProperty('--prof', Math.min(l.prof, 6));
+            b.setAttribute('aria-current', String(l.x.id === resultat));
+            b.addEventListener('click', function () {
+                resultat = l.x.id;
+                par('exFiltreBouton').textContent = l.x.nom;
+                ouvrirFiltre(false);
+                liste();
+            });
+            li.appendChild(b);
+            ul.appendChild(li);
+        });
     }
 
     function resume() {
@@ -136,7 +176,7 @@
 
     function dessiner() {
         var position = par('exListe').scrollTop;
-        par('exResultat').hidden = courant !== dims[0];
+        par('exFiltre').hidden = courant !== dims[0];
         onglets();
         liste();
         resume();
@@ -184,12 +224,18 @@
     }
 
     /* ---------- Démarrage ---------- */
-    var filtre = par('exResultat');
-    filtre.appendChild(new Option('Tous les résultats du cadre', ''));
-    ordonner(cfg.resultats).forEach(function (l) {
-        filtre.appendChild(new Option('\u00a0\u00a0\u00a0'.repeat(l.prof) + l.x.nom, l.x.id));
+    par('exFiltreBouton').addEventListener('click', function () {
+        var ouvrir = par('exFiltrePanneau').hidden;
+        if (ouvrir) { par('exFiltreRecherche').value = ''; listeFiltre(); }
+        ouvrirFiltre(ouvrir);
     });
-    filtre.addEventListener('change', liste);
+    par('exFiltreRecherche').addEventListener('input', listeFiltre);
+    document.addEventListener('click', function (e) {
+        if (!par('exFiltre').contains(e.target)) ouvrirFiltre(false);
+    });
+    par('exFiltre').addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { ouvrirFiltre(false); par('exFiltreBouton').focus(); }
+    });
     par('exRecherche').addEventListener('input', function () { courant.filtre = this.value; liste(); });
     par('exTout').addEventListener('click', function () { visibles().forEach(function (l) { courant.choix.add(l.x.id); }); dessiner(); });
     par('exRien').addEventListener('click', function () {
@@ -200,7 +246,9 @@
         dims.forEach(function (d) { d.choix.clear(); d.plies.clear(); d.filtre = ''; });
         courant = dims[0];
         par('exRecherche').value = '';
-        filtre.value = '';
+        resultat = '';
+        par('exFiltreBouton').textContent = 'Tous les résultats du cadre';
+        ouvrirFiltre(false);
         par('exResultats').hidden = true;
         dessiner();
     });
