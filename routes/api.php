@@ -20,6 +20,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('auth/me', [V1\AuthController::class, 'me'])->name('auth.me');
         Route::post('auth/logout', [V1\AuthController::class, 'logout'])->name('auth.logout');
 
+        // Synchronisation hors ligne : chaque collection est filtrée selon les permissions
+        // et le périmètre du compte dans SynchronisationService.
+        Route::get('sync/etat', [V1\SynchronisationController::class, 'etat'])->name('sync.etat');
+        Route::post('sync/lignes', [V1\SynchronisationController::class, 'lignes'])->name('sync.lignes');
+
         Route::middleware(['route.permission', 'perimetre'])->group(function () {
             Route::get('referentiels', [V1\ReferentielController::class, 'index'])->name('referentiels.index');
 

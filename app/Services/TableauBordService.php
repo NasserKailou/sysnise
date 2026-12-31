@@ -317,9 +317,17 @@ class TableauBordService
     public function projet(int $id): ?array
     {
         $ligne = $this->projets()->firstWhere('id', $id);
-        if (!$ligne) {
-            return null; // hors périmètre ou inexistant
-        }
+
+        return $ligne ? $this->detail($ligne) : null; // null : hors périmètre ou inexistant
+    }
+
+    /**
+     * Détail d'un projet à partir d'une ligne de projets() (périmètre déjà appliqué).
+     * Séparé de projet() pour ne pas relire tout le portefeuille à chaque projet.
+     */
+    public function detail(object $ligne): array
+    {
+        $id = (int) $ligne->id;
         $p = DB::table('projets as p')
             ->leftJoin('priorites as pr', 'pr.id', '=', 'p.priorite_id')
             ->leftJoin('cadre_developpements as cd', 'cd.id', '=', 'p.cadre_developpement_id')

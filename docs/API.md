@@ -59,3 +59,15 @@ Réponse `201` : `{ "ids": [424] }`. Une valeur de même clé est mise à jour e
 
 `401` jeton absent ou expiré · `403` droit manquant ou hors périmètre · `404` introuvable ·
 `422` données invalides (détail dans `errors`) · `429` trop de requêtes.
+
+## Synchronisation hors ligne (application mobile)
+
+Collections : `cadres`, `resultats`, `indicateurs`, `valeurs`, `projets`, `fiches`.
+Chacune est filtrée selon les permissions et le périmètre du compte.
+
+1. `GET /sync/etat` renvoie pour chaque collection `empreinte` et `nombre`.
+2. Pour chaque collection dont l'empreinte a changé :
+   `POST /sync/lignes` avec `{"collection": "projets", "connues": {"<id>": "<hash>"}}`.
+   La réponse contient `modifiees` (`id`, `hash`, `data`), `supprimees` (identifiants) et `empreinte`.
+
+Une collection pour laquelle le droit a été retiré revient vide : le mobile l'efface.
