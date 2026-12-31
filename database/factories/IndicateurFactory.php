@@ -2,38 +2,33 @@
 
 namespace Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 use App\Models\Indicateur;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
+/** @extends Factory<Indicateur> */
 class IndicateurFactory extends Factory
 {
-    /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
     protected $model = Indicateur::class;
 
-    /**
-     * Define the model's default state.
-     */
     public function definition(): array
     {
         return [
-            'code' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'intitule' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'definition' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'donnees_requises' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'methode_calcul' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'methode_collecte' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'source' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'commentaire_limite' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'niveau_desagregation' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'periodicite' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'unite' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'echelle' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'lien_avec_cadre_developpement' => fake()->regexify('[A-Za-z0-9]{255}'),
+            'code' => Str::limit(fake()->unique()->bothify('??-####'), 255, ''),
+            'intitule' => Str::limit(ucfirst(fake()->words(3, true)).' '.fake()->unique()->numberBetween(1, 999999), 255, ''),
+            'type_indicateur_id' => fn () => DB::table('type_indicateurs')->value('id') ?? DB::table('type_indicateurs')->insertGetId(['intitule' => 'Test']),
+            'definition' => Str::limit(fake()->sentence(3), 255, ''),
+            'donnees_requises' => Str::limit(fake()->sentence(3), 255, ''),
+            'methode_calcul' => Str::limit(fake()->sentence(3), 255, ''),
+            'methode_collecte' => Str::limit(fake()->sentence(3), 255, ''),
+            'source' => Str::limit(fake()->sentence(3), 255, ''),
+            'commentaire_limite' => Str::limit(fake()->sentence(3), 255, ''),
+            'niveau_desagregation' => Str::limit(fake()->sentence(3), 255, ''),
+            'periodicite' => Str::limit(fake()->sentence(3), 255, ''),
+            'unite' => Str::limit(fake()->sentence(3), 255, ''),
+            'echelle' => Str::limit(fake()->sentence(3), 255, ''),
+            'lien_avec_cadre_developpement' => Str::limit(fake()->sentence(3), 255, ''),
         ];
     }
 }

@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
  */
 class ApiToken extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     public const DUREE_JOURS = 90;
 
     protected $fillable = ['user_id', 'appareil', 'empreinte', 'dernier_usage', 'expire_le'];

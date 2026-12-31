@@ -1,0 +1,10 @@
+[
+    {"id": 1, "intitule": "Rurale Sédentaire"},
+    {"id": 2, "intitule": "Rurale Nomade"},
+    {"id": 3, "intitule": "Urbaine"},
+    {"id": 4, "intitule": "Totale"},
+    {"id": 5, "intitule": "population test1"},
+    {"id": 6, "intitule": "refugié"},
+    {"id": 7, "intitule": "nouvelle cible"},
+    {"id": 8, "intitule": "nouvelle population cible"}
+]

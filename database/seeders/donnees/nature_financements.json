@@ -1,0 +1,10 @@
+[
+    {"id": 1, "intitule": "ANR"},
+    {"id": 2, "intitule": "EMPRUNT"},
+    {"id": 3, "intitule": "FONDS PROPRES"},
+    {"id": 4, "intitule": "FONDS DE CONTREPARTIE"},
+    {"id": 5, "intitule": "BENEFICIAIRES"},
+    {"id": 6, "intitule": "PPP"},
+    {"id": 7, "intitule": "COLLECTIVITES"},
+    {"id": 8, "intitule": "AUTRES A PRECISER"}
+]

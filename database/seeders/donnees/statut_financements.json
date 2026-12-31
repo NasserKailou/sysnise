@@ -1,0 +1,9 @@
+[
+    {"id": 1, "intitule": "A rechercher"},
+    {"id": 2, "intitule": "Complément à rechercher"},
+    {"id": 3, "intitule": "En négociation"},
+    {"id": 4, "intitule": "Accord de principe"},
+    {"id": 5, "intitule": "Acquis"},
+    {"id": 6, "intitule": "Signé"},
+    {"id": 7, "intitule": "Demande transmise"}
+]

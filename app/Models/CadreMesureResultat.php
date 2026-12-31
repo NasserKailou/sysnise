@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CadreMesureResultat extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     use \App\Models\Concerns\SuppressionLogique;
 
 

@@ -30,6 +30,9 @@
     <h2>Connexion</h2>
     <p>Accédez à votre espace de travail.</p>
 
+    @if(session("success"))
+      <div class="alert alert-success" role="status">{{ session("success") }}</div>
+    @endif
     @if($errors->any())
       <div class="sn-erreur" role="alert">{{ $errors->first() }}</div>
     @endif

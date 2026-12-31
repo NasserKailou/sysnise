@@ -2,26 +2,19 @@
 
 namespace Database\Factories;
 
+use App\Models\Periode;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use App\Models\Periode;
 
+/** @extends Factory<Periode> */
 class PeriodeFactory extends Factory
 {
-    /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
     protected $model = Periode::class;
 
-    /**
-     * Define the model's default state.
-     */
     public function definition(): array
     {
         return [
-            'intitule' => fake()->regexify('[A-Za-z0-9]{255}'),
+            'intitule' => Str::limit(ucfirst(fake()->words(3, true)).' '.fake()->unique()->numberBetween(1, 999999), 255, ''),
         ];
     }
 }

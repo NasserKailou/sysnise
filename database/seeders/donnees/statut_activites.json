@@ -1,0 +1,5 @@
+[
+    {"id": 1, "intitule": "En cours"},
+    {"id": 2, "intitule": "Non démarré"},
+    {"id": 3, "intitule": "Terminé"}
+]

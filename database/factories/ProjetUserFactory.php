@@ -2,22 +2,20 @@
 
 namespace Database\Factories;
 
+use App\Models\ProjetUser;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ProjetUser>
- */
+/** @extends Factory<ProjetUser> */
 class ProjetUserFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected $model = ProjetUser::class;
+
     public function definition(): array
     {
         return [
-            //
+            'projet' => \App\Models\Projet::factory(),
+            'userr' => \App\Models\User::factory(),
+            'user_id' => \App\Models\User::factory(),
         ];
     }
 }

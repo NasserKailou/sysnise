@@ -70,6 +70,7 @@ final class Menu
                 )],
                 ['libelle' => 'Administration', 'icone' => 'personne', 'permission' => 'administration', 'entrees' => [
                     self::entree('Utilisateurs et droits', 'personne', 'admin.users.index', ['admin.*'], libre: true),
+                    self::entree('Base de données', 'liste', 'admin.base.index', ['admin.base.*'], libre: true, superAdmin: true),
                 ]],
             ]],
         ];
@@ -80,7 +81,7 @@ final class Menu
     {
         $acces = app(AccessManager::class);
         $visible = fn (array $e) => $e['fichier'] !== null
-            || (Route::has($e['route']) && ($e['libre'] || $acces->peutOuvrir($utilisateur, $e['route'])));
+            || ((! $e['super'] || $utilisateur->isSuperAdmin()) && Route::has($e['route']) && ($e['libre'] || $acces->peutOuvrir($utilisateur, $e['route'])));
 
         $sections = [];
         foreach (self::definition() as $section) {
@@ -138,15 +139,15 @@ final class Menu
         return $sections;
     }
 
-    private static function entree(string $libelle, ?string $icone, string $route, ?array $motifs = null, bool $libre = false): array
+    private static function entree(string $libelle, ?string $icone, string $route, ?array $motifs = null, bool $libre = false, bool $superAdmin = false): array
     {
         return ['libelle' => $libelle, 'icone' => $icone, 'route' => $route, 'motifs' => $motifs ?? [$route],
-            'fichier' => null, 'libre' => $libre, 'active' => false];
+            'fichier' => null, 'libre' => $libre, 'super' => $superAdmin, 'active' => false];
     }
 
     private static function fichier(string $libelle, string $chemin): array
     {
         return ['libelle' => $libelle, 'icone' => 'extraire', 'route' => null, 'motifs' => [], 'fichier' => $chemin,
-            'libre' => true, 'active' => false];
+            'libre' => true, 'super' => false, 'active' => false];
     }
 }

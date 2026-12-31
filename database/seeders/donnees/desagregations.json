@@ -1,0 +1,7 @@
+[
+    {"id": 1, "intitule": "Femme", "type_desagregation_id": 1},
+    {"id": 2, "intitule": "Homme", "type_desagregation_id": 1},
+    {"id": 3, "intitule": "Urbain", "type_desagregation_id": 2},
+    {"id": 4, "intitule": "Rural", "type_desagregation_id": 2},
+    {"id": 5, "intitule": "Total", "type_desagregation_id": 3}
+]

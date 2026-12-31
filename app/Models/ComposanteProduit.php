@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ComposanteProduit extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     use \App\Models\Concerns\SuppressionLogique;
 
 

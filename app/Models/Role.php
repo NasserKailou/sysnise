@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     use \App\Models\Concerns\SuppressionLogique;
 
     protected $fillable = ["name", "label", "description", "is_system"];

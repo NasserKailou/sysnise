@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class ClotureProjet extends Pivot
 {
+    public $incrementing = true;
+
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     use \App\Models\Concerns\SuppressionLogique;
 
     protected $table = 'cloture_projets';

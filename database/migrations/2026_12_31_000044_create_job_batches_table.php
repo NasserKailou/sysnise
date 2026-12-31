@@ -1,0 +1,36 @@
+<?php
+
+use App\Support\Protection;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // Base existante : la table est déjà là, on ne touche à rien
+        if (Schema::hasTable('job_batches')) {
+            return;
+        }
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id', 255);
+            $table->string('name', 255);
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->text('failed_job_ids');
+            $table->text('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+            $table->primary(['id'], 'job_batches_pkey');
+        });
+    }
+
+    public function down(): void
+    {
+        Protection::supprimerSiVide('job_batches');
+    }
+};

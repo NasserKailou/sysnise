@@ -1,0 +1,4 @@
+[
+    {"id": 1, "name": "admin", "label": "admin", "description": null, "is_system": true},
+    {"id": 2, "name": "dep", "label": "dep", "description": null, "is_system": false}
+]

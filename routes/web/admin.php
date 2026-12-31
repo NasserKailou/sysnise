@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\BaseDeDonneesController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Middleware\RoleMiddleware;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AccessMatrixController;
@@ -23,6 +25,17 @@ Route::middleware(['auth', 'permission:administration'])->prefix('admin')->name(
     Route::get('access/routes', [RoutePermissionController::class, 'index'])->name('access.routes');
     Route::put('access/routes', [RoutePermissionController::class, 'update'])->name('access.routes.update');
     Route::post('access/sync', [RoutePermissionController::class, 'sync'])->name('access.sync');
+
+    // Base de données : super administrateur uniquement, non délégable par la matrice
+    Route::middleware(RoleMiddleware::class.':'.config('access.super_admin_role'))
+        ->prefix('base')->name('base.')->controller(BaseDeDonneesController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('sauvegardes', 'sauvegarder')->middleware('throttle:10,1')->name('sauvegarder');
+            Route::get('sauvegardes/{fichier}', 'telecharger')->name('telecharger');
+            Route::delete('sauvegardes/{fichier}', 'supprimer')->name('supprimer');
+            Route::post('restaurer', 'restaurer')->middleware('throttle:5,1')->name('restaurer');
+            Route::post('vider', 'vider')->middleware('throttle:5,1')->name('vider');
+        });
 });
 
 // Routes de connexion

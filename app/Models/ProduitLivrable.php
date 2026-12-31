@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ProduitLivrable extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
     use SuppressionLogique;
 
     protected $table = 'produits';

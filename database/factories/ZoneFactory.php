@@ -2,31 +2,24 @@
 
 namespace Database\Factories;
 
+use App\Models\Zone;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use App\Models\Zone;
 
+/** @extends Factory<Zone> */
 class ZoneFactory extends Factory
 {
-    /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
     protected $model = Zone::class;
 
-    /**
-     * Define the model's default state.
-     */
     public function definition(): array
     {
         return [
-            'nom' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'code' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'latitude' => fake()->latitude(),
-            'longitude' => fake()->longitude(),
-            'zone_id' => Zone::factory(),
-            'niveau' => fake()->numberBetween(-10000, 10000),
+            'intitule' => Str::limit(ucfirst(fake()->words(3, true)).' '.fake()->unique()->numberBetween(1, 999999), 255, ''),
+            'code' => Str::limit(fake()->unique()->bothify('??-####'), 255, ''),
+            'latitude' => fake()->latitude(11, 23),
+            'longitude' => fake()->longitude(0, 16),
+            'zone_id' => null,
+            'niveau' => 1,
         ];
     }
 }

@@ -1,0 +1,7 @@
+[
+    {"id": 1, "intitule": "Biens"},
+    {"id": 2, "intitule": "Travaux"},
+    {"id": 3, "intitule": "Services (consultations)"},
+    {"id": 4, "intitule": "Fonctionnement"},
+    {"id": 5, "intitule": "test catégorie"}
+]

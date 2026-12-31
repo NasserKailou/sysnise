@@ -2,28 +2,21 @@
 
 namespace Database\Factories;
 
+use App\Models\CadreLogique;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use App\Models\CadreLogique;
 
+/** @extends Factory<CadreLogique> */
 class CadreLogiqueFactory extends Factory
 {
-    /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
     protected $model = CadreLogique::class;
 
-    /**
-     * Define the model's default state.
-     */
     public function definition(): array
     {
         return [
-            'intitule' => fake()->regexify('[A-Za-z0-9]{255}'),
-            'niveau' => fake()->numberBetween(-10000, 10000),
-            'cadre_logique_id' => CadreLogique::factory(),
+            'intitule' => Str::limit(ucfirst(fake()->words(3, true)).' '.fake()->unique()->numberBetween(1, 999999), 255, ''),
+            'niveau' => 1,
+            'cadre_logique_id' => null,
         ];
     }
 }

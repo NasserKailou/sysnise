@@ -25,6 +25,9 @@
       <li class="nav-item me-3"><a href="{{ route('admin.permissions.index') }}" class="nav-link {{ request()->routeIs('admin.permissions.*') ? 'active' : '' }}">Fonctionnalités</a></li>
       <li class="nav-item me-3"><a href="{{ route('admin.access.matrix') }}" class="nav-link {{ request()->routeIs('admin.access.matrix*') ? 'active' : '' }}">Matrice des droits</a></li>
       <li class="nav-item me-3"><a href="{{ route('admin.access.routes') }}" class="nav-link {{ request()->routeIs('admin.access.routes*') ? 'active' : '' }}">Routes</a></li>
+      @if (auth()->user()?->isSuperAdmin())
+      <li class="nav-item me-3"><a href="{{ route('admin.base.index') }}" class="nav-link {{ request()->routeIs('admin.base.*') ? 'active' : '' }}">Base de données</a></li>
+      @endif
     </ul>
     <span class="navbar-text me-3">{{ auth()->user()->name ?? '' }}</span>
     <a href="{{ url('/') }}" class="btn btn-sm btn-outline-light me-2">Retour à l’application</a>
