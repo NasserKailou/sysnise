@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CadreLogique extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**
@@ -37,6 +39,40 @@ class CadreLogique extends Model
 
 	
 	// Relation parent
+    /** Cadre de résultats auquel appartient ce nœud (remonte jusqu'à la racine). */
+    public function cadreDeveloppement(): ?CadreDeveloppement
+    {
+        $noeud = $this;
+        $vus = [];
+        while ($noeud->cadre_logique_id !== null && ! isset($vus[$noeud->id])) {
+            $vus[$noeud->id] = true;
+            $parent = $noeud->parent;
+            if ($parent === null) {
+                break;
+            }
+            $noeud = $parent;
+        }
+        $orientation = OrientationCadreDeveloppement::where('cadre_logique_id', $noeud->id)->first();
+
+        return $orientation ? CadreDeveloppement::find($orientation->cadre_developpement_id) : null;
+    }
+
+    /** Vrai si $candidat est ce nœud ou l'un de ses descendants. */
+    public function contient(int $candidat): bool
+    {
+        $noeud = self::find($candidat);
+        $vus = [];
+        while ($noeud !== null && ! isset($vus[$noeud->id])) {
+            if ($noeud->id === $this->id) {
+                return true;
+            }
+            $vus[$noeud->id] = true;
+            $noeud = $noeud->parent;
+        }
+
+        return false;
+    }
+
     public function parent()
     {
         return $this->belongsTo(CadreLogique::class, 'cadre_logique_id');

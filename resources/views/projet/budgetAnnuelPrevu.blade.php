@@ -24,7 +24,7 @@
 						  <label class="form-label">Montant 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="text" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" required>
 						</div>
 					</div>
 				</div>
@@ -67,7 +67,7 @@
                             @foreach($budgets as $budget)
                             <tr>
                                 <td class="text-left">{{ $budget->annee }}</td>
-								<td class="text-left">{{ $budget->montant }}</td>
+								<td class="montant">@nombre($budget->montant)</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ route('projets.planFinancements.budgetAnnuelPrevu.edit', [$projet->id, $budget->id]) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
                                     <form action="{{ route('projets.planFinancements.budgetAnnuelPrevu.destroy', [$projet->id, $budget->id]) }}" method="POST" style="display:inline-block;">

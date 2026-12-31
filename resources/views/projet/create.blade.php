@@ -440,14 +440,14 @@
 					</div>
 					<div id="div_cout" class="col-md-6 mt-3">
 					  <label class="form-label">coût du projet (FCFA)</label>
-					  <input name="cout" type="integer" class="form-control">
+					  <input type="text" inputmode="decimal" data-nombre name="cout" class="form-control">
 					</div>
 					
 					<div id="div_cout_devise" class="col-md-12 mt-3">
 						<div>
 							<label class="form-label">Coût du projet (DEVlSE)</label>
 							<div class="input-group">
-								<input type="number" class="form-control" name="cout_devise" placeholder="montant">
+								<input type="text" inputmode="decimal" data-nombre class="form-control" name="cout_devise" placeholder="montant">
 								<select name="devise_id" class="form-select @error('priorite') is-invalid @enderror">
 									<option value="">--dévise --</option>
 									@foreach($devises as $devise)

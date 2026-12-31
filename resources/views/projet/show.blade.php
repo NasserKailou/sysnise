@@ -57,9 +57,9 @@
 								<p><strong>Contact :</strong> {{ $projet->contact ?? '—' }}</p>
 								<p><strong>Projet liée :</strong> {{ $projet->parent?->intitule ?? '—' }}</p>
 								<p><strong>Statut :</strong> {{ $projet->statutProjet?->intitule  ?? '—' }}</p>
-								<p><strong>Coût initial:</strong> {{ number_format($projet->cout, 0, ',', ' ') }} FCFA</p>
-								<p><strong>Financement Additionnel :</strong> {{ number_format($projet->financementsAdditionnels->sum('cout'), 0, ',', ' ') }} FCFA</p>
-								<p><strong>Coût Total y.c. Financement(s) Additionnel(s) :</strong> {{ number_format($projet->financementsAdditionnels->sum('cout') + $projet->cout, 0, ',', ' ') }} FCFA</p>
+								<p><strong>Coût initial:</strong> @nombre($projet->cout) FCFA</p>
+								<p><strong>Financement Additionnel :</strong> @nombre($projet->financementsAdditionnels->sum('cout')) FCFA</p>
+								<p><strong>Coût Total y.c. Financement(s) Additionnel(s) :</strong> @nombre($projet->financementsAdditionnels->sum('cout') + $projet->cout) FCFA</p>
 							</div>
 							<div class="col-md-6">
 								@if($projet->statutProjet?->id == 1)

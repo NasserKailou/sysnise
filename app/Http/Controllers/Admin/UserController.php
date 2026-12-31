@@ -154,11 +154,11 @@ class UserController extends Controller
                 ? ['nullable', 'string', 'min:8', 'confirmed']
                 : ['required', 'string', 'min:8', 'confirmed'],
             'roles'     => ['nullable', 'array'],
-            'roles.*'   => ['integer', 'exists:roles,id'],
+            'roles.*'   => ['integer', \App\Support\Regle::existe('roles')],
         ];
 
         if ($withInstitution) {
-            $rules['institution_tutelle_id'] = ['nullable', 'integer', 'exists:institution_tutelles,id'];
+            $rules['institution_tutelle_id'] = ['nullable', 'integer', \App\Support\Regle::existe('institution_tutelles')];
         }
 
         return $rules;
@@ -226,6 +226,6 @@ class UserController extends Controller
         $label = collect(['nom', 'libelle', 'name', 'intitule', 'designation', 'sigle'])
             ->first(fn ($c) => in_array($c, $columns, true)) ?? 'id';
 
-        return DB::table('institution_tutelles')->orderBy($label)->pluck($label, 'id')->all();
+        return DB::table('institution_tutelles')->whereNull('deleted_on')->orderBy($label)->pluck($label, 'id')->all();
     }
 }

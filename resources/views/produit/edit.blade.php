@@ -131,7 +131,7 @@
 						</div>
 						<div class="col-md-4">
 						  <label class="form-label">Coût en FCFA (prévu)</label>
-						  <input name="cout_prevu" type="number" class="form-control" value="{{ old('cout_prevu', $produit->cout_prevu) }}">
+						  <input type="text" inputmode="decimal" data-nombre name="cout_prevu" class="form-control" value="{{ old('cout_prevu', $produit->cout_prevu) }}">
 						</div>
 					</div>
 					<div class="row mb-3">
@@ -209,7 +209,7 @@
 						</div>
 						<div class="col-md-4">
 						  <label class="form-label">Coût de réalisation (FCFA)</label>
-						  <input name="cout_realisation" type="number" class="form-control" value="{{ old('cout_realisation', $produit->cout_realisation) }}">
+						  <input type="text" inputmode="decimal" data-nombre name="cout_realisation" class="form-control" value="{{ old('cout_realisation', $produit->cout_realisation) }}">
 						</div>
 					</div>
 				</div>

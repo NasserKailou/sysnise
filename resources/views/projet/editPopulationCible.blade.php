@@ -32,7 +32,7 @@
 						  <label class="form-label">Effectif 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="effectif" type="text" class="form-control" value="{{ old('effectif', $effectif) }}" required>
+						  <input type="text" inputmode="decimal" data-nombre name="effectif" class="form-control" value="{{ old('effectif', $effectif) }}" required>
 						</div>
 					</div>
 				</div>

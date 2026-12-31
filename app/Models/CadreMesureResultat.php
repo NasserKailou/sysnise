@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CadreMesureResultat extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
 
     protected $fillable = [
         'indicateur_id',

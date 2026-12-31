@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjetBudgetAnnuel extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $table = 'projet_budget_annuels';
     protected $fillable = [
         'plan_financement_id',

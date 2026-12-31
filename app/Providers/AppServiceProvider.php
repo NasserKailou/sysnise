@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Console\Commands\SyncAccessCommand;
+use App\Http\Middleware\AuthentifierApi;
 use App\Http\Middleware\CheckRoutePermission;
 use App\Http\Middleware\PermissionMiddleware;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\VerifierPerimetre;
 use App\Models\Concerns\HasAccessControl;
 use App\Support\Access\AccessManager;
 use Illuminate\Support\Facades\Blade;
@@ -27,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         Route::aliasMiddleware("route.permission", CheckRoutePermission::class);
         Route::aliasMiddleware("permission", PermissionMiddleware::class);
         Route::aliasMiddleware("role", RoleMiddleware::class);
+        Route::aliasMiddleware("perimetre", VerifierPerimetre::class);
+        Route::aliasMiddleware("auth.api", AuthentifierApi::class);
 
         // Gate : @can("projets.update"), $user->can("projets.update"), Gate::allows(...)
         Gate::before(function ($user, string $ability) {
@@ -44,6 +48,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // @role("admin") ... @endrole
+        // Montants et quantités avec séparateur des milliers : @nombre($valeur)
+        Blade::directive("nombre", fn ($expression) => "<?php echo e(\\App\\Support\\Nombre::format($expression)); ?>");
         Blade::if("role", fn (...$roles) => auth()->check() && auth()->user()->hasRole($roles));
 
         if ($this->app->runningInConsole()) {

@@ -24,7 +24,7 @@
 						  <label class="form-label">Montant 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="text" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" required>
 						</div>
 					</div>
 				</div>
@@ -56,7 +56,7 @@
                             @foreach($montantMobilises as $montantMobilise)
                             <tr>
                                 <td class="text-left">{{ $montantMobilise->annee }}</td>
-								<td class="text-left">{{ $montantMobilise->montant }}</td>
+								<td class="montant">@nombre($montantMobilise->montant)</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ route('cadre_developpements.financementParBailleur.montantMobilise.edit', [$cadreDeveloppement->id, $montantMobilise->id]) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
                                     <form action="{{ route('cadre_developpements.financementParBailleur.montantMobilise.destroy', [$cadreDeveloppement->id, $montantMobilise->id]) }}" method="POST" style="display:inline-block;">

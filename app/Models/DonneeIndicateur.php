@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DonneeIndicateur extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**
@@ -26,6 +28,7 @@ class DonneeIndicateur extends Model
         'valeur',
         'statut',
         'commentaire_rejet',
+        'desagregation_cle',
     ];
 
     /**
@@ -104,7 +107,7 @@ class DonneeIndicateur extends Model
     /**
      * Rejeter cette donnée
      */
-    public function rejeter(string $commentaire = null): bool
+    public function rejeter(?string $commentaire = null): bool
     {
         $this->statut = self::STATUT_REJETE;
         $this->commentaire_rejet = $commentaire;

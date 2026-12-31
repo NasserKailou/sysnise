@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 class EtudeEnvisagee extends Pivot
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 	protected $table = 'projet_etude_envisagee';
 

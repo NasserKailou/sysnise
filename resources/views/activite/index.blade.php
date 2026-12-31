@@ -126,7 +126,7 @@
 						</div>
 						<div class="col-md-4">
 						  <label class="form-label">Coût en FCFA (prévu)</label>
-						  <input name="cout_prevu" type="number" class="form-control">
+						  <input type="text" inputmode="decimal" data-nombre name="cout_prevu" class="form-control">
 						</div>
 					</div>
 					<div class="row mb-3">
@@ -218,7 +218,7 @@
 						</div>
 						<div class="col-md-4">
 						  <label class="form-label">Coût de réalisation (FCFA)</label>
-						  <input name="cout_realisation" type="number" class="form-control">
+						  <input type="text" inputmode="decimal" data-nombre name="cout_realisation" class="form-control">
 						</div>
 					</div>
 				</div>
@@ -256,7 +256,7 @@
 								<td class="text-left">{{ $activite->annee_debut_prevu }}</td>
 								<td class="text-left">{{ $activite->annee_fin_prevu }}</td>
 								<td class="text-left">{{ $activite->duree_travaux }}</td>
-								<td class="text-left">{{ $activite->cout_prevu }}</td>
+								<td class="montant">@nombre($activite->cout_prevu)</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ route('cadre_logiques.activites.show',[$cadre_logique->id, $activite->id]) }}" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Voir les détails"><i class="fa fa-eye"></i></a>
 									<a href="{{ route('cadre_logiques.activites.edit',[$cadre_logique->id, $activite->id]) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>

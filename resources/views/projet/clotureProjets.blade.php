@@ -14,7 +14,7 @@
 				<div class="row mb-3">
 					<div class="col-md-3">
 					  <label class="form-label">Coût effectif</label>
-					  <input name="cout_effectif" type="text" class="form-control">
+					  <input type="text" inputmode="decimal" data-nombre name="cout_effectif" class="form-control">
 					</div>
 					
 					<div class="col-md-3">
@@ -104,7 +104,7 @@
                             <tr>
                                 <td class="text-left">{{ $cloture->date_debut_effectif }}</td>
 								<td class="text-left">{{ $cloture->date_fin_effectif }}</td>
-								<td class="text-left">{{ $cloture->cout_effectif }}</td>
+								<td class="montant">@nombre($cloture->cout_effectif)</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ route('projets.clotureProjets.edit', [$projet->id, $cloture->id]) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
                                     <form action="{{ route('projets.clotureProjets.destroy',[$projet->id, $cloture->id]) }}" method="POST" style="display:inline-block;">

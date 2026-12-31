@@ -7,24 +7,6 @@
             <h4 class="mb-3">
                 <i class="fas fa-check-double text-success"></i> Données Indicateurs Validées
             </h4>
-            
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
         </div>
     </div>
 
@@ -59,7 +41,7 @@
                                             <td>{{ $donnee->indicateur->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->zone->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->periode->intitule ?? 'N/A' }}</td>
-                                            <td><strong>{{ $donnee->valeur }}</strong></td>
+                                            <td class="montant"><strong>@nombre($donnee->valeur)</strong></td>
                                             <td>{{ $donnee->natureDonnee->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->sourceIndicateur->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->uniteIndicateur->intitule ?? 'N/A' }}</td>

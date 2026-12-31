@@ -24,7 +24,7 @@
         @auth
           <span>{{ auth()->user()->name }}</span>
           <a href="{{ route('tableau_bord.global') }}">Tableau de bord</a>
-          <form action="{{ route('logout') }}" method="get" style="display:inline">@csrf<button type="submit">Déconnexion</button></form>
+          <form action="{{ route('logout') }}" method="post" style="display:inline">@csrf<button type="submit">Déconnexion</button></form>
         @else
           <span>Besoin d'aide ? Contactez votre point focal.</span>
         @endauth

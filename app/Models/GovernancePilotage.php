@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GovernancePilotage extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     protected $fillable = [

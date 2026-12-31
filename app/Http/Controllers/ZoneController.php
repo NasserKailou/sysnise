@@ -2,46 +2,30 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ZoneStoreRequest;
-use App\Http\Requests\ZoneUpdateRequest;
+use App\Imports\ZonesImport;
 use App\Models\Zone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Imports\ZonesImport;
 
+/** Écran des zones (l'arborescence elle-même est gérée par Ajax\ZoneController). */
 class ZoneController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $zones = Zone::all();
-
-        return view('zone.index', [
-            'zones' => $zones,
-			'breadcrumb' => 'Reférentiel > Zones',
-        ]);
+        return view('zone.index', ['zones' => Zone::all(), 'breadcrumb' => 'Référentiel > Zones']);
     }
-	
-	public function showUploadForm()
+
+    public function showUploadForm()
     {
         return view('zone.upload');
     }
-	
-	public function upload(Request $request)
-    {
-        $request->validate([
-            'fichier' => 'required|file|mimes:xlsx,xls',
-            
-		]);
 
-        Excel::import(
-            new ZonesImport(),
-            $request->file('fichier')
-        );
+    public function upload(Request $request): RedirectResponse
+    {
+        $request->validate(['fichier' => ['required', 'file', 'mimes:xlsx,xls', 'max:10240']]);
+        Excel::import(new ZonesImport(), $request->file('fichier'));
 
         return back()->with('success', 'Import des zones effectué avec succès.');
     }
-
-    
 }

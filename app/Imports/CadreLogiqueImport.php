@@ -7,9 +7,12 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Illuminate\Support\Collection;
+use App\Imports\Concerns\ValideArbre;
 
 class CadreLogiqueImport implements ToCollection, WithHeadingRow
 {
+    use ValideArbre;
+
     protected int $cadreDeveloppementId;
 
     /**
@@ -25,6 +28,8 @@ class CadreLogiqueImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows)
     {
+        $rows = $this->controler($rows, 'cadre_logique_id');
+
         DB::transaction(function () use ($rows) {
 
             /**

@@ -7,24 +7,6 @@
             <h4 class="mb-3">
                 <i class="fas fa-check-circle"></i> Validation des Données Indicateurs
             </h4>
-            
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle"></i> {{ session('success') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
-                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-            @endif
         </div>
     </div>
 
@@ -93,7 +75,7 @@
                                             <td>{{ $donnee->indicateur->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->zone->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->periode->intitule ?? 'N/A' }}</td>
-                                            <td><strong>{{ $donnee->valeur }}</strong></td>
+                                            <td class="montant"><strong>@nombre($donnee->valeur)</strong></td>
                                             <td>{{ $donnee->natureDonnee->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->sourceIndicateur->intitule ?? 'N/A' }}</td>
                                             <td>{{ $donnee->uniteIndicateur->intitule ?? 'N/A' }}</td>
@@ -150,7 +132,7 @@
                 <h5 class="modal-title" id="rejectModalLabel">
                     <i class="fas fa-times-circle"></i> Rejeter la Donnée
                 </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -174,7 +156,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times"></i> Annuler
                     </button>
                     <button type="submit" class="btn btn-danger">
@@ -194,7 +176,7 @@
                 <h5 class="modal-title" id="rejectGlobalModalLabel">
                     <i class="fas fa-times-circle"></i> Rejeter la Sélection
                 </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close text-white" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -222,7 +204,7 @@
                     <input type="hidden" name="donnees_ids" id="donnees_ids_global">
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="fas fa-times"></i> Annuler
                     </button>
                     <button type="submit" class="btn btn-danger">

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DonneeIndicateurDesagregation extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
 	use HasFactory;
 	 
     protected $table = 'donnee_indicateur_desagregation';

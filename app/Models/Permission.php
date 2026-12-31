@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Permission extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $fillable = ['name', 'label', 'module', 'description', 'is_system', 'is_auto'];
 
     protected $casts = [

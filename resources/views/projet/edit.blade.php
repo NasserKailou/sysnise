@@ -443,13 +443,13 @@
 					<!-- coût initial du projet  -->
 					<div id="div_cout" class="col-md-6 mt-3">
 					  <label class="form-label">Coût initial du projet (FCFA)</label>
-					  <input id="cout" name="cout" type="integer" class="form-control" value="{{ old('cout', $projet->cout) }}">
+					  <input type="text" inputmode="decimal" data-nombre id="cout" name="cout" class="form-control" value="{{ old('cout', $projet->cout) }}">
 					</div>
 					<div id="cout_devise" class="col-md-12 mt-3">
 						<div>
 							<label class="form-label">Coût initial du projet (DEVlSE)</label>
 							<div class="input-group">
-								<input type="number" class="form-control" name="cout_devise" placeholder="montant" value="{{ old('cout', $projet->cout_devise) }}">
+								<input type="text" inputmode="decimal" data-nombre class="form-control" name="cout_devise" placeholder="montant" value="{{ old('cout_devise', $projet->cout_devise) }}">
 								<select name="devise_id" class="form-select @error('priorite') is-invalid @enderror">
 									<option value="">--dévise --</option>
 									@foreach($devises as $devise)
@@ -485,7 +485,7 @@
 								$dernierFinancement = $projet->financementsAdditionnels->last();
 							@endphp
 							<input type="text" class="form-control" readonly 
-								   value="{{number_format($projet->financementsAdditionnels->sum('cout'), 0, ',', ' ')}} FCFA">
+								   value="@nombre($projet->financementsAdditionnels->sum('cout')) FCFA">
 							
 							<button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalAddFinancement">
 								<i class="fa fa-plus"></i>
@@ -512,10 +512,10 @@
 										<tbody>
 											@foreach($projet->financementsAdditionnels as $financement)
 												<tr>
-													<td>{{ number_format($financement->cout, 2, ',', ' ') }}</td>
-													<td>{{ $financement->cout_devise ? number_format($financement->cout_devise, 2, ',', ' ') : '-' }}</td>
+													<td class="montant">@nombre($financement->cout)</td>
+													<td class="montant">@nombre($financement->cout_devise)</td>
 													<td>{{ $financement->devise?->intitule ?? '-' }}</td>
-													<td class="text-end">
+													<td class="montant">
 														<button type="button" class="btn btn-xs btn-warning btn-edit-financement" 
 																data-id="{{ $financement->id }}" 
 																data-cout="{{ $financement->cout }}" 
@@ -523,11 +523,7 @@
 																data-devise="{{ $financement->devise_id }}">
 															Modifier
 														</button>
-														<a href="{{ route('projets.financement.destroy', $financement->id) }}" 
-														   class="btn btn-xs btn-danger" 
-														   onclick="return confirm('Supprimer ce financement additionnel ?')">
-															Suppr.
-														</a>
+														<button type="submit" form="formSuppression" class="btn btn-xs btn-danger" formaction="{{ route('projets.financement.destroy', $financement->id) }}" data-confirmer="Supprimer ce financement additionnel ?">Suppr.</button>
 													</td>
 												</tr>
 											@endforeach
@@ -540,7 +536,7 @@
 					<!-- Total Financement -->
 					<div id="total_financement" class="col-md-6 mt-3">
 					  <label class="form-label">Montant Total financement (FCFA)</label>
-					  <input name="total_financement" type="text" class="form-control" value="{{ number_format(($projet->financementsAdditionnels->sum('cout') + $projet->cout), 0, ',', ' ')}}" disabled>
+					  <input name="total_financement" type="text" class="form-control" value="@nombre(($projet->financementsAdditionnels->sum('cout') + $projet->cout))" disabled>
 					</div>
 					
 					<!-- Financement et financement Additionnel -->
@@ -614,11 +610,7 @@
 															Modifier
 														</button>
 														
-														<a href="{{ route('projets.prorogation.destroy', $prorogation->id) }}" 
-														   class="btn btn-xs btn-danger" 
-														   onclick="return confirm('Confirmer la suppression de cette date ?')">
-															Suppr.
-														</a>
+														<button type="submit" form="formSuppression" class="btn btn-xs btn-danger" formaction="{{ route('projets.prorogation.destroy', $prorogation->id) }}" data-confirmer="Confirmer la suppression de cette date ?">Suppr.</button>
 													</td>
 												</tr>
 											@endforeach
@@ -710,11 +702,11 @@
 						<div class="modal-body">
 							<div class="mb-3">
 								<label class="form-label">Coût (FCFA) <span style="color: red;">*</span></label>
-								<input type="number" step="0.01" name="cout" class="form-control" required>
+								<input type="text" inputmode="decimal" data-nombre name="cout" class="form-control" required>
 							</div>
 							<div class="mb-3">
 								<label class="form-label">Coût en devise</label>
-								<input type="number" step="0.01" name="cout_devise" class="form-control">
+								<input type="text" inputmode="decimal" data-nombre name="cout_devise" class="form-control">
 							</div>
 							<div class="mb-3">
 								<label class="form-label">Devise</label>
@@ -748,11 +740,11 @@
 						<div class="modal-body">
 							<div class="mb-3">
 								<label class="form-label">Coût (FCFA) <span style="color: red;">*</span></label>
-								<input type="number" step="0.01" id="edit_financement_cout" name="cout" class="form-control" required>
+								<input type="text" inputmode="decimal" data-nombre id="edit_financement_cout" name="cout" class="form-control" required>
 							</div>
 							<div class="mb-3">
 								<label class="form-label">Coût en devise</label>
-								<input type="number" step="0.01" id="edit_financement_cout_devise" name="cout_devise" class="form-control">
+								<input type="text" inputmode="decimal" data-nombre id="edit_financement_cout_devise" name="cout_devise" class="form-control">
 							</div>
 							<div class="mb-3">
 								<label class="form-label">Devise</label>
@@ -1043,4 +1035,5 @@ $(document).ready(function() {
 	</script>
   </div>
   
+<form id="formSuppression" method="POST" class="d-none">@csrf @method('DELETE')</form>
 @endsection

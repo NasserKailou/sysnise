@@ -20,7 +20,8 @@
 
 		<!-- Bouton déconnexion -->
 		<li class="nav-item">
-			<form action="{{ route('logout') }}" method="get" class="d-inline">
+			<form action="{{ route('logout') }}" method="post" class="d-inline">
+				@csrf
 				@csrf
 				<button type="submit" class="nav-link btn btn-link" style="text-decoration:none;">
 					<i class="fas fa-sign-out-alt"></i> Déconnexion

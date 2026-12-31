@@ -9,7 +9,7 @@
 		    <div class="modal-content">
 			      <div class="modal-header">
 			        <h5 class="modal-title" >Import Zones</h5>
-			        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+			        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
 			          <span aria-hidden="true">&times;</span>
 			        </button>
 			      </div>
@@ -24,7 +24,7 @@
 					
 					<div class="form-group text-right mb-0">
 						<button class="btn btn-primary waves-effect waves-light mr-1" type="submit">Valider</button>
-						<button data-dismiss="modal" class="btn btn-danger waves-effect">Annuler</button>
+						<button data-bs-dismiss="modal" class="btn btn-danger waves-effect">Annuler</button>
 					</div>
 
 				</form>

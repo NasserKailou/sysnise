@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CD_FinancementAnnuelParBailleur extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $table = 'cd_financement_annuel_par_bailleurs';
     protected $fillable = [
         'plan_financement_id',

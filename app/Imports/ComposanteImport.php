@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Illuminate\Support\Collection;
+use App\Imports\Concerns\ValideArbre;
 
 class ComposanteImport implements ToCollection, WithHeadingRow
 {
+    use ValideArbre;
+
     protected int $projetId;
 
     /**
@@ -24,8 +27,9 @@ class ComposanteImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows)
     {
+        $rows = $this->controler($rows, 'composante_id');
+
         DB::transaction(function () use ($rows) {
-			try{
             /**
              * Étape 1 : insertion des éléments racines
              * (composante_id vide dans le fichier Excel)
@@ -67,9 +71,6 @@ class ComposanteImport implements ToCollection, WithHeadingRow
                     $this->idMap[$row['id']] = $composante->id;
                 }
             }
-			}catch(Exception $e){
-						print_r($e);die();
-					}
         });
 		
     }

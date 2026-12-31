@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Etude extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
+    /** Tant que ces colonnes la référencent, la ligne ne peut pas être supprimée. */
+    protected array $utiliseePar = ['projet_etude_disponible.etude_id', 'projet_etude_envisagee.etude_id'];
+
     use HasFactory;
 
     /**

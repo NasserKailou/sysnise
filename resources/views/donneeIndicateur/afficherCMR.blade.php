@@ -34,7 +34,7 @@
 								<td class="text-left">{{ $data->source_intitule }}</td>
 								<td class="text-left">{{ $data->unite_intitule }}</td>
 								<td class="text-left">{{ $data->periode_intitule }}</td>
-								<td class="text-left">{{ $data->valeur }}</td>
+								<td class="montant">@nombre($data->valeur)</td>
                             </tr>
                             @endforeach
                         </tbody>

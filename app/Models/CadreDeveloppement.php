@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 class CadreDeveloppement extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class CD_FinancementParResultat extends Pivot
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $table = 'cd_financement_par_resultats';
 	
 

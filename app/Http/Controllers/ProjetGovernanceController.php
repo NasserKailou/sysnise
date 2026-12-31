@@ -59,7 +59,7 @@ class ProjetGovernanceController extends Controller
             $data
         );
 
-        return back()->with('status', "Organe de pilotage mis à jour.");
+        return back()->with('success', "Organe de pilotage mis à jour.");
     }
 
     public function storeSession(Request $request, Projet $projet): RedirectResponse
@@ -72,18 +72,22 @@ class ProjetGovernanceController extends Controller
 
         $pilotage->sessions()->create($data);
 
-        return back()->with('status', 'Session de pilotage ajoutée.');
+        return back()->with('success', 'Session de pilotage ajoutée.');
     }
 
     public function destroySession(Projet $projet, GovernancePilotageSession $session): RedirectResponse
     {
+        $this->verifier($projet, $session->pilotage?->projet_id);
+
         $session->delete();
 
-        return back()->with('status', 'Session de pilotage supprimée.');
+        return back()->with('success', 'Session de pilotage supprimée.');
     }
 
     public function storeSessionRecommandation(Request $request, Projet $projet, GovernancePilotageSession $session): RedirectResponse
     {
+        $this->verifier($projet, $session->pilotage?->projet_id);
+
         $data = $request->validate([
             'libelle' => ['required', 'string'],
             'est_realisee' => ['nullable', 'boolean'],
@@ -92,21 +96,25 @@ class ProjetGovernanceController extends Controller
 
         $session->recommandations()->create($data);
 
-        return back()->with('status', 'Recommandation ajoutée à la session.');
+        return back()->with('success', 'Recommandation ajoutée à la session.');
     }
 
     public function toggleSessionRecommandation(Projet $projet, GovernancePilotageRecommandation $recommandation): RedirectResponse
     {
+        $this->verifier($projet, $recommandation->session?->pilotage?->projet_id);
+
         $recommandation->update(['est_realisee' => ! $recommandation->est_realisee]);
 
-        return back()->with('status', 'Statut de la recommandation mis à jour.');
+        return back()->with('success', 'Statut de la recommandation mis à jour.');
     }
 
     public function destroySessionRecommandation(Projet $projet, GovernancePilotageRecommandation $recommandation): RedirectResponse
     {
+        $this->verifier($projet, $recommandation->session?->pilotage?->projet_id);
+
         $recommandation->delete();
 
-        return back()->with('status', 'Recommandation supprimée.');
+        return back()->with('success', 'Recommandation supprimée.');
     }
 
     /* -----------------------------------------------------------------
@@ -127,7 +135,7 @@ class ProjetGovernanceController extends Controller
             $data
         );
 
-        return back()->with('status', 'Section audits mise à jour.');
+        return back()->with('success', 'Section audits mise à jour.');
     }
 
     public function storeAuditExercice(Request $request, Projet $projet): RedirectResponse
@@ -141,18 +149,22 @@ class ProjetGovernanceController extends Controller
 
         $audit->exercices()->create($data);
 
-        return back()->with('status', 'Exercice comptable ajouté.');
+        return back()->with('success', 'Exercice comptable ajouté.');
     }
 
     public function destroyAuditExercice(Projet $projet, GovernanceAuditExercice $exercice): RedirectResponse
     {
+        $this->verifier($projet, $exercice->audit?->projet_id);
+
         $exercice->delete();
 
-        return back()->with('status', 'Exercice comptable supprimé.');
+        return back()->with('success', 'Exercice comptable supprimé.');
     }
 
     public function storeAuditRecommandation(Request $request, Projet $projet, GovernanceAuditExercice $exercice): RedirectResponse
     {
+        $this->verifier($projet, $exercice->audit?->projet_id);
+
         $data = $request->validate([
             'libelle' => ['required', 'string'],
             'est_realisee' => ['nullable', 'boolean'],
@@ -161,21 +173,25 @@ class ProjetGovernanceController extends Controller
 
         $exercice->recommandations()->create($data);
 
-        return back()->with('status', "Recommandation ajoutée à l'exercice.");
+        return back()->with('success', "Recommandation ajoutée à l'exercice.");
     }
 
     public function toggleAuditRecommandation(Projet $projet, GovernanceAuditRecommandation $recommandation): RedirectResponse
     {
+        $this->verifier($projet, $recommandation->exercice?->audit?->projet_id);
+
         $recommandation->update(['est_realisee' => ! $recommandation->est_realisee]);
 
-        return back()->with('status', 'Statut de la recommandation mis à jour.');
+        return back()->with('success', 'Statut de la recommandation mis à jour.');
     }
 
     public function destroyAuditRecommandation(Projet $projet, GovernanceAuditRecommandation $recommandation): RedirectResponse
     {
+        $this->verifier($projet, $recommandation->exercice?->audit?->projet_id);
+
         $recommandation->delete();
 
-        return back()->with('status', 'Recommandation supprimée.');
+        return back()->with('success', 'Recommandation supprimée.');
     }
 
     /* -----------------------------------------------------------------
@@ -191,32 +207,38 @@ class ProjetGovernanceController extends Controller
 
         $projet->governanceProblemes()->create($data);
 
-        return back()->with('status', 'Problème ajouté.');
+        return back()->with('success', 'Problème ajouté.');
     }
 
     public function destroyProbleme(Projet $projet, GovernanceProbleme $probleme): RedirectResponse
     {
+        $this->verifier($projet, $probleme->projet_id);
+
         $probleme->delete();
 
-        return back()->with('status', 'Problème supprimé.');
+        return back()->with('success', 'Problème supprimé.');
     }
 
     public function storeSolution(Request $request, Projet $projet, GovernanceProbleme $probleme): RedirectResponse
     {
+        $this->verifier($projet, $probleme->projet_id);
+
         $data = $request->validate([
             'libelle' => ['required', 'string'],
         ]);
 
         $probleme->solutions()->create($data);
 
-        return back()->with('status', 'Solution ajoutée.');
+        return back()->with('success', 'Solution ajoutée.');
     }
 
     public function destroySolution(Projet $projet, GovernanceSolution $solution): RedirectResponse
     {
+        $this->verifier($projet, $solution->probleme?->projet_id);
+
         $solution->delete();
 
-        return back()->with('status', 'Solution supprimée.');
+        return back()->with('success', 'Solution supprimée.');
     }
 
     /* -----------------------------------------------------------------
@@ -233,13 +255,21 @@ class ProjetGovernanceController extends Controller
 
         $projet->governanceRecommandations()->create($data);
 
-        return back()->with('status', 'Recommandation ajoutée.');
+        return back()->with('success', 'Recommandation ajoutée.');
     }
 
     public function destroyRecommandation(Projet $projet, GovernanceRecommandation $recommandation): RedirectResponse
     {
+        $this->verifier($projet, $recommandation->projet_id);
+
         $recommandation->delete();
 
-        return back()->with('status', 'Recommandation supprimée.');
+        return back()->with('success', 'Recommandation supprimée.');
+    }
+
+    /** L'élément visé doit appartenir au projet de l'URL. */
+    private function verifier(Projet $projet, mixed $projetDeLElement): void
+    {
+        abort_unless((int) $projetDeLElement === (int) $projet->id, 404);
     }
 }

@@ -91,7 +91,7 @@
         <li><span>Signature de la convention</span><span class="d">{{ $fmtDate($p->date_signature) }}</span></li>
         <li><span>Mise en vigueur</span><span class="d">{{ $fmtDate($p->date_mise_en_vigueur) }}</span></li>
         <li><span>Démarrage effectif</span><span class="d">{{ $fmtDate($p->date_demarrage_effectif ?? $p->date_debut_effective) }}</span></li>
-        <li class="avenir"><span>Fin prévue{{ $p->periode_prorogation ? ', avec prorogation' : ', sans prorogation' }}</span><span class="d">{{ $l->fin ? $l->fin->format('d/m/Y') : '—' }}</span></li>
+        <li class="avenir"><span>Fin prévue{{ !empty($p->date_prorogation) ? ', avec prorogation' : ', sans prorogation' }}</span><span class="d">{{ $l->fin ? $l->fin->format('d/m/Y') : '—' }}</span></li>
       </ol>
     </section>
   </div>

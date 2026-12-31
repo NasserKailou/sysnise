@@ -9,6 +9,11 @@ use Illuminate\Database\Eloquent\Relations\belongsToMany;
 
 class Zone extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
+    /** Tant que ces colonnes la référencent, la ligne ne peut pas être supprimée. */
+    protected array $utiliseePar = ['donnee_indicateurs.zone_id', 'projet_zone.zone_id', 'activite_zone.zone_id', 'produit_zone.zone_id', 'zones.zone_id'];
+
     use HasFactory;
 
     /**
@@ -52,7 +57,7 @@ class Zone extends Model
 	public function produits()
     {
         return $this->belongsToMany(
-            Produit::class,
+            ProduitLivrable::class,
             'produit_zone',
             'zone_id',
             'produit_id'

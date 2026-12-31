@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class StatutFinancement extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
+    /** Tant que ces colonnes la référencent, la ligne ne peut pas être supprimée. */
+    protected array $utiliseePar = ['projet_plan_financements.statut_financement_id', 'recherche_financements.statut_financement_id'];
+
     use HasFactory;
 
     /**

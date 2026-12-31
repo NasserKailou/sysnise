@@ -24,7 +24,7 @@
 						  <label class="form-label">Montant 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="text" class="form-control" value="{{ old('montant', $budgetAnnuelPrevu->montant) }}" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" value="{{ old('montant', $budgetAnnuelPrevu->montant) }}" required>
 						</div>
 					</div>
 				</div>

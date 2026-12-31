@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProjetProrogation extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     protected $table = 'projet_prorogations';

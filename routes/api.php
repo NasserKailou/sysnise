@@ -1,48 +1,52 @@
 <?php
 
+/*
+|--------------------------------------------------------------------------
+| API des applications mobiles — préfixe /api/v1
+|--------------------------------------------------------------------------
+| Authentification : POST /api/v1/auth/login puis « Authorization: Bearer <jeton> ».
+| Autorisations : mêmes permissions que les écrans web (route.permission).
+| Périmètre : mêmes règles que le web (projets et cadres visibles selon le profil).
+| Documentation : docs/API.md
+*/
+
+use App\Http\Controllers\Api\V1;
 use Illuminate\Support\Facades\Route;
 
-Route::apiResource('zones', App\Http\Controllers\ZoneApiController::class);
+Route::prefix('v1')->name('api.v1.')->group(function () {
+    Route::post('auth/login', [V1\AuthController::class, 'login'])->middleware('throttle:5,1')->name('auth.login');
 
-Route::apiResource('composantes', App\Http\Controllers\ComposanteApiController::class);
-Route::apiResource('composante_produits', App\Http\Controllers\ComposanteProduitApiController::class);
-Route::delete('/composante_produits/{composante_id}/{produit_id}',[App\Http\Controllers\ComposanteProduitApiController::class, 'destroy']);
-//Route::get('/composante_produits/{composante_id}/produits', [App\Http\Controllers\ComposanteProduitApiController::class, 'getProduitsByComposante']);
-Route::get('/composante_produits/{projet}/{composante}/produits', [App\Http\Controllers\ComposanteProduitApiController::class, 'getProduitsByComposante']);
+    Route::middleware(['auth.api', 'throttle:120,1'])->group(function () {
+        Route::get('auth/me', [V1\AuthController::class, 'me'])->name('auth.me');
+        Route::post('auth/logout', [V1\AuthController::class, 'logout'])->name('auth.logout');
 
-Route::get('/composante_produits/{composante_id}/produitsSelected', [App\Http\Controllers\ComposanteProduitApiController::class, 'getProduitsInComposante']);
-Route::post('/composante_produits/storeBatch',[App\Http\Controllers\ComposanteProduitApiController::class, 'storeBatch']);
-Route::post('/composante_produits/deleteBatch',[App\Http\Controllers\ComposanteProduitApiController::class, 'deleteBatch']);
+        Route::middleware(['route.permission', 'perimetre'])->group(function () {
+            Route::get('referentiels', [V1\ReferentielController::class, 'index'])->name('referentiels.index');
 
-Route::apiResource('cadre_logiques', App\Http\Controllers\CadreLogiqueApiController::class);
-Route::put('/cadre_mesure_resultats/{id}/update-parent', [App\Http\Controllers\CadreLogiqueApiController::class, 'updateParent']);
+            Route::controller(V1\CadreController::class)->prefix('cadres')->name('cadre_developpements.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('{cadre_developpement}', 'show')->name('show');
+                Route::get('{cadre_developpement}/arbre', 'arbre')->name('cadres_logiques.index');
+                Route::get('{cadre_developpement}/cmr', 'cmr')->name('cmr.show');
+            });
 
-Route::apiResource('orientation-cadre-developpements', App\Http\Controllers\OrientationCadreDeveloppementController::class);
+            Route::get('indicateurs', [V1\IndicateurController::class, 'index'])->name('indicateurs.index');
+            Route::get('indicateurs/{indicateur}', [V1\IndicateurController::class, 'show'])->name('indicateurs.show');
 
-Route::apiResource('cadre_mesure_resultats', App\Http\Controllers\CadreMesureResultatApiController::class);
-Route::delete('/cadre_mesure_resultats/{cadre_logique_id}/{indicateur_id}',[App\Http\Controllers\CadreMesureResultatApiController::class, 'destroy']);
-Route::get('/cadre_mesure_resultats/{cadre_logique_id}/indicateurs', [App\Http\Controllers\CadreMesureResultatApiController::class, 'getIndicateursByCadreLogique']);
-Route::get('/cadre_mesure_resultats/{cadre_logique_id}/indicateursSelected', [App\Http\Controllers\CadreMesureResultatApiController::class, 'getIndicateursInCadreLogique']);
-Route::post('/cadre_mesure_resultats/storeBatch',[App\Http\Controllers\CadreMesureResultatApiController::class, 'storeBatch']);
-Route::post('/cadre_mesure_resultats/deleteBatch',[App\Http\Controllers\CadreMesureResultatApiController::class, 'deleteBatch']);
+            Route::controller(V1\DonneeController::class)->prefix('donnees')->group(function () {
+                Route::get('/', 'index')->name('donnee_indicateurs.index');
+                Route::post('/', 'store')->name('donnee_indicateurs.store');
+                Route::post('{id}/valider', 'valider')->name('donneeIndicateur.valider');
+                Route::post('{id}/rejeter', 'rejeter')->name('donneeIndicateur.rejeter');
+                Route::delete('{id}', 'destroy')->name('donnee_indicateurs.destroy');
+            });
 
-Route::apiResource('indicateurs', App\Http\Controllers\IndicateurApiController::class);
-
-Route::apiResource('donnee_indicateurs', App\Http\Controllers\DonneeIndicateurController::class);
-
-Route::apiResource('type_desagregations', App\Http\Controllers\TypeDesagregationApiController::class);
-
-Route::apiResource('desagregations', App\Http\Controllers\DesagregationApiController::class);
-
-Route::get('/indicateurs/{indicateur_id}/{typeDesagregation_id}/', [App\Http\Controllers\IndicateurApiController::class, 'getDesagregationsByIndicateur']);
-
-
-Route::apiResource('nature_donnees', App\Http\Controllers\NatureDonneeController::class);
-
-Route::apiResource('periodes', App\Http\Controllers\PeriodeController::class);
-
-Route::apiResource('source_indicateurs', App\Http\Controllers\SourceIndicateurController::class);
-
-Route::apiResource('unite_indicateurs', App\Http\Controllers\UniteIndicateurController::class);
-
-Route::apiResource('commentaire_valeur_indicateurs', App\Http\Controllers\CommentaireValeurIndicateurController::class);
+            Route::controller(V1\ProjetController::class)->group(function () {
+                Route::get('projets', 'index')->name('projets.index');
+                Route::get('projets/{projet}', 'show')->name('projets.show');
+                Route::get('tableau-de-bord', 'tableauDeBord')->name('tableau_bord.global');
+                Route::get('tableau-de-bord/projets/{projet}', 'tableauDeBordProjet')->whereNumber('projet')->name('tableau_bord.projet');
+            });
+        });
+    });
+});

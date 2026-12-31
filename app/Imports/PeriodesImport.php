@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Imports\Concerns\ImporteIntitules;
 use App\Models\Periode;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -9,39 +10,10 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class PeriodesImport implements ToCollection, WithHeadingRow
 {
-    protected array $failedRows = [];
+    use ImporteIntitules;
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows): void
     {
-        foreach ($rows as $row) {
-            try {
-                Periode::create([
-                    'intitule' => $row['intitule']
-                ]);
-            } catch (\Throwable $e) {
-				$message = strtolower($e->getMessage());
-                // On mémorise les periodes non insérés
-                $this->failedRows[] = [
-                    'intitule' => $row['intitule'] ?? 'N/A',
-					'raison'   => (
-						str_contains($message, 'duplicate') ||
-						str_contains($message, 'unique') ||
-						str_contains($message, 'dupliquée') ||
-						str_contains($message, 'doublon')
-					)
-						? 'Doublon'
-						: 'Erreur technique',
-					
-                ];
-
-                // On continue l'import
-                continue;
-            }
-        }
-    }
-
-    public function getFailedRows(): array
-    {
-        return $this->failedRows;
+        $this->importer($rows, Periode::class);
     }
 }

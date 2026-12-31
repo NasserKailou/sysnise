@@ -133,7 +133,7 @@
 				<div class="row mb-3">
 					<div class="col-md-12">
 					  <label class="form-label">Coût total du financement</label>
-					  <input name="cout_total_financement" type="number" class="form-control" value="{{ old('cout_total_financement', $cadreDeveloppement->cout_total_financement) }}">
+					  <input type="text" inputmode="decimal" data-nombre name="cout_total_financement" class="form-control" value="{{ old('cout_total_financement', $cadreDeveloppement->cout_total_financement) }}">
 					</div>
 				</div>
 				<div class="row mb-3">

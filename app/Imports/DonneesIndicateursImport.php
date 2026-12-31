@@ -2,73 +2,51 @@
 
 namespace App\Imports;
 
-use App\Models\DonneeIndicateur;
-use App\Models\DonneeIndicateurDesagregation;
-use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Concerns\ToModel;
+use App\Services\DonneeIndicateurService;
+use App\Support\Nombre;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
-class DonneesIndicateursImport implements ToModel, WithHeadingRow
+class DonneesIndicateursImport implements ToCollection, WithHeadingRow
 {
-    public function model(array $row)
+    public int $importees = 0;
+
+    /** Numéros des lignes Excel refusées. */
+    public array $rejetees = [];
+
+    public function __construct(private DonneeIndicateurService $service)
     {
-        // Vérification minimale
-        if (empty($row['code']) || !isset($row['valeur'])) {
-            return null;
+    }
+
+    public function collection(Collection $lignes): void
+    {
+        foreach ($lignes as $i => $ligne) {
+            if (empty($ligne['code']) || ! isset($ligne['valeur']) || $ligne['valeur'] === '') {
+                continue;
+            }
+
+            // code = indicateur-zone-désagrégations-unité-source-commentaire-nature-période
+            $code = explode('-', (string) $ligne['code']);
+            $donnee = count($code) < 8 ? [] : [
+                'indicateur_id' => $code[0],
+                'zone_id' => $code[1],
+                'unite_indicateur_id' => $code[3],
+                'source_indicateur_id' => $code[4],
+                'commentaire_valeur_indicateur_id' => $code[5],
+                'nature_donnee_id' => $code[6],
+                'periode_id' => $code[7],
+                'valeur' => Nombre::lire($ligne['valeur']),
+                'desagregations' => array_values(array_filter(explode('_', $code[2]), fn ($d) => (int) $d > 0)),
+            ];
+
+            if (Validator::make($donnee, DonneeIndicateurService::regles())->fails()) {
+                $this->rejetees[] = $i + 2;
+                continue;
+            }
+            $this->service->enregistrer($donnee, $donnee['desagregations']);
+            $this->importees++;
         }
-
-        $data = explode("-", $row['code']);
-
-        if (count($data) < 8) {
-            return null; // Code mal formé
-        }
-
-        // Extraire les clés et valeurs
-        $indicateur_id = $data[0] ?? null;
-        $zone_id = $data[1] ?? null;
-        $desagregations = explode("_", $data[2] ?? '');
-        $unite_indicateur_id = $data[3] ?? null;
-        $source_indicateur_id = $data[4] ?? null;
-        $commentaire_valeur_indicateur_id = $data[5] ?? null;
-        $nature_donnee_id = $data[6] ?? null;
-        $periode_id = $data[7] ?? null;
-
-        // Transaction pour cohérence
-        return DB::transaction(function () use (
-            $indicateur_id,
-            $zone_id,
-            $unite_indicateur_id,
-            $source_indicateur_id,
-            $commentaire_valeur_indicateur_id,
-            $nature_donnee_id,
-            $periode_id,
-            $desagregations,
-            $row
-        ) {
-            // Met à jour ou crée la donnée
-            $donneeIndicateur = DonneeIndicateur::updateOrCreate(
-                [
-                    'indicateur_id' => $indicateur_id,
-                    'zone_id' => $zone_id,
-                    'unite_indicateur_id' => $unite_indicateur_id,
-                    'source_indicateur_id' => $source_indicateur_id,
-                    'commentaire_valeur_indicateur_id' => $commentaire_valeur_indicateur_id,
-                    'nature_donnee_id' => $nature_donnee_id,
-                    'periode_id' => $periode_id,
-                ],
-                [
-                    'valeur' => $row['valeur'],
-                    'statut' => DonneeIndicateur::STATUT_EN_ATTENTE, // Statut par défaut
-                ]
-            );
-			
-			// Synchronisation des désagrégations via Eloquent
-			//$desagregations = array_filter(explode('_', $data[2] ?? ''));
-			if (!empty($desagregations)) {
-				$donneeIndicateur->desagregations()->sync($desagregations);
-			}
-
-            return $donneeIndicateur;
-        });
     }
 }

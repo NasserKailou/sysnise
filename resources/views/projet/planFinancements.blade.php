@@ -201,7 +201,7 @@
 						  <label class="form-label">Montant (FCFA) 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="number" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" required>
 						</div>
 						
 					</div>
@@ -246,13 +246,13 @@
                                 <td class="text-left">{{ $financement->composante->intitule ?? '-' }}</td>
 								<td class="text-left">{{ $financement->bailleur->intitule ?? '-' }}</td>
 								<td class="text-left">{{ $financement->natureFinancement->intitule ?? '-' }}</td>
-								<td class="text-left">{{ $financement->montant ?? '-' }}</td>
-								<td class="text-left">{{ $financement->total_budgetise ?? 0 }}</td>
-                                <td class="text-left">{{ $financement->total_prevu ?? 0 }}</td>
-                                <td class="text-left">{{ $financement->total_depense ?? 0 }}</td>
+								<td class="montant">@nombre($financement->montant)</td>
+								<td class="montant">@nombre($financement->total_budgetise)</td>
+                                <td class="montant">@nombre($financement->total_prevu)</td>
+                                <td class="montant">@nombre($financement->total_depense)</td>
 								
 								<td class="text-center table-icons">
-                                    <a href="{{ route('projets.planFinancements.edit', [$projet->id,$financement->composante_id,$financement->source_financement_id,$financement->bailleur_id,$financement->categorie_depense_id,$financement->nature_financement_id,$financement->statut_financement_id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>
+                                    <a href="{{ route('projets.planFinancements.edit', [$projet->id, $financement->id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>
 									<a href="{{ route('projets.planFinancements.budgetAnnuel', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-success" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant budgétisé"><i class="fa fa-hand-holding-dollar"></i></a>
 									<a href="{{ route('projets.planFinancements.budgetAnnuelPrevu', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant prévu"><i class="fa fa-money-bill-wave"></i></a>
 									<a href="{{ route('projets.planFinancements.budgetAnnuelDepense', [$projet->id,$financement->id]) }}" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" data-bs-placement="top" title="Montant dépensé"><i class="fa fa-arrow-trend-down"></i></a>

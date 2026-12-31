@@ -30,7 +30,7 @@
 						  <label class="form-label">Effectif 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="effectif" type="text" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="effectif" class="form-control" required>
 						</div>
 					</div>
 				</div>
@@ -61,7 +61,7 @@
                             @foreach($projet->PopulationCibles as $cible)
                             <tr>
                                 <td class="text-left">{{ $cible->intitule }}</td>
-								<td class="text-left">{{ $cible->pivot->effectif }}</td>
+								<td class="montant">@nombre($cible->pivot->effectif)</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ route('projets.populationCibles.edit', [$projet->id,$cible->id]) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>
                                     <form action="{{ route('projets.populationCibles.destroy',[$projet->id,$cible->id]) }}" method="POST" style="display:inline-block;">

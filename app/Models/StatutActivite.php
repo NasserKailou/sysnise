@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class StatutActivite extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
+    /** Tant que ces colonnes la référencent, la ligne ne peut pas être supprimée. */
+    protected array $utiliseePar = ['activites.statut_activite_id'];
+
     use HasFactory;
 
     /**

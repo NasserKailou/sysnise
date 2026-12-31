@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Illuminate\Support\Collection;
+use App\Imports\Concerns\ValideArbre;
 
 class ZonesImport implements ToCollection, WithHeadingRow
 {
+    use ValideArbre;
+
     
     /**
      * Tableau de correspondance entre
@@ -23,6 +26,12 @@ class ZonesImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows)
     {
+        $rows = $this->controler($rows, 'zone_id', [
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'niveau' => ['nullable', 'integer', 'min:0'],
+        ]);
+
         DB::transaction(function () use ($rows) {
 
             /**

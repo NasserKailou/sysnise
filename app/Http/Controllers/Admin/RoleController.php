@@ -35,11 +35,11 @@ class RoleController extends Controller
     public function store(Request $request, AccessManager $access)
     {
         $data = $request->validate([
-            'name'          => ['required', 'string', 'max:255', 'alpha_dash', 'unique:roles,name'],
+            'name'          => ['required', 'string', 'max:255', 'alpha_dash', \App\Support\Regle::unique('roles', 'name')],
             'label'         => ['nullable', 'string', 'max:255'],
             'description'   => ['nullable', 'string'],
             'permissions'   => ['nullable', 'array'],
-            'permissions.*' => ['integer', 'exists:permissions,id'],
+            'permissions.*' => ['integer', \App\Support\Regle::existe('permissions')],
         ]);
 
         $role = Role::create([
@@ -68,11 +68,11 @@ class RoleController extends Controller
         $locked = $role->is_system || $role->isSuperAdmin();
 
         $data = $request->validate([
-            'name'          => $locked ? ['nullable'] : ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('roles', 'name')->ignore($role->id)],
+            'name'          => $locked ? ['nullable'] : ['required', 'string', 'max:255', 'alpha_dash', \App\Support\Regle::unique('roles', 'name', $role->id)],
             'label'         => ['nullable', 'string', 'max:255'],
             'description'   => ['nullable', 'string'],
             'permissions'   => ['nullable', 'array'],
-            'permissions.*' => ['integer', 'exists:permissions,id'],
+            'permissions.*' => ['integer', \App\Support\Regle::existe('permissions')],
         ]);
 
         $attributes = [

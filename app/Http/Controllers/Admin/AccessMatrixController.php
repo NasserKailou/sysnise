@@ -20,7 +20,7 @@ class AccessMatrixController extends Controller
     {
         $roles = Role::orderBy('name')->get();
 
-        $assigned = DB::table('permission_role')->get()
+        $assigned = DB::table('permission_role')->whereNull('deleted_on')->get()
             ->groupBy('role_id')
             ->map(fn ($rows) => array_flip($rows->pluck('permission_id')->all()))
             ->all();
@@ -36,7 +36,7 @@ class AccessMatrixController extends Controller
     {
         $request->validate([
             'roles'     => ['required', 'array'],
-            'roles.*'   => ['integer', 'exists:roles,id'],
+            'roles.*'   => ['integer', \App\Support\Regle::existe('roles')],
             'matrix'    => ['nullable', 'array'],
             'matrix.*'  => ['array'],
             'matrix.*.*' => ['integer'],

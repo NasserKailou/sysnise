@@ -137,7 +137,7 @@
 						  <label class="form-label">Montant (FCFA) 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="number" class="form-control" value="{{ old('montant', $montant) }}" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" value="{{ old('montant', $montant) }}" required>
 						</div>
 						
 					</div>

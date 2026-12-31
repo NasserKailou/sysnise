@@ -20,7 +20,7 @@
 								
 							</div>
 							<div class="col-md-6">
-								<p><strong>Coût en FCFA (prévu) :</strong> {{ $produit->cout_prevu }}</p>
+								<p><strong>Coût en FCFA (prévu) :</strong> @nombre($produit->cout_prevu)</p>
 								<p><strong>Zones :</strong> {{ $zonesProduit }}</p>
 								<p><strong>Responsable :</strong> {{ $produit->responsable }}</p>
 								<p><strong>Contact Responsable :</strong> {{ $produit->contact_responsable }}</p>
@@ -37,7 +37,7 @@
 							<div class="col-md-6">
 								<p><strong>Date début réalisation :</strong> {{ $produit->date_debut_realisation }}</p>
 								<p><strong>Date fin réalisation :</strong> {{ $produit->date_fin_realisation }}</p>
-								<p><strong>Coût de réalisation (FCFA) :</strong> {{ $produit->cout_realisation }}</p>
+								<p><strong>Coût de réalisation (FCFA) :</strong> @nombre($produit->cout_realisation)</p>
 							</div>
 							<div class="col-md-6">
 								<p><strong>Latitude :</strong> {{ $produit->latitude }}</p>

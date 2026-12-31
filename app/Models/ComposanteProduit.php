@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ComposanteProduit extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
 
     protected $fillable = [
         'produit_id',

@@ -982,7 +982,6 @@
 @section('scripts')
 
 <!--
-<script src="{{ asset('adminlte/dist/js/adminlte.js') }}"></script>
 -->
 <script>
 $(document).Toasts('create', {

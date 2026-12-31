@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'Administration')</title>
-  <link href="{{ asset('vendor/sysnise/css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     details > summary { cursor: pointer; }
+    .navbar-dark { background: #0a1845 !important; }
+    .table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #52607d; background: #eef2fb; }
     .perm-table td, .perm-table th { vertical-align: middle; }
     .perm-others label { white-space: nowrap; margin-right: .75rem; }
     .sticky-actions { position: sticky; bottom: 0; background: #f8f9fa; padding: .75rem 0; border-top: 1px solid #dee2e6; z-index: 5; }
@@ -26,11 +28,11 @@
     </ul>
     <span class="navbar-text me-3">{{ auth()->user()->name ?? '' }}</span>
     <a href="{{ url('/') }}" class="btn btn-sm btn-outline-light me-2">Retour à l’application</a>
-    <a href="{{ route('logout') }}" class="btn btn-sm btn-outline-secondary">Déconnexion</a>
+    <form action="{{ route('logout') }}" method="post" class="d-inline">@csrf<button class="btn btn-sm btn-outline-secondary">Déconnexion</button></form>
   </div>
 </nav>
 
-<div class="container-fluid px-4">
+<div class="container-fluid px-3 px-md-4">
   @foreach (['success' => 'success', 'warning' => 'warning', 'error' => 'danger'] as $key => $class)
     @if (session($key))
       <div class="alert alert-{{ $class }} alert-dismissible">{{ session($key) }}</div>
@@ -73,6 +75,18 @@
       document.querySelectorAll('details[data-group]').forEach(function (d) {
         if (q) { d.open = true; }
       });
+    }
+  });
+</script>
+<script>
+  // Tableaux défilables sur petit écran
+  document.querySelectorAll('table').forEach(function (t) {
+    t.classList.add('table', 'table-hover');
+    if (!t.closest('.table-responsive')) {
+      var w = document.createElement('div');
+      w.className = 'table-responsive';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
     }
   });
 </script>

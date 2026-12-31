@@ -47,6 +47,9 @@ class RoutePermissionResolver
             return $this->result($this->slugFromUri($uri), $readOnly ? 'view' : 'execute');
         }
 
+        // L'API mobile et les appels AJAX partagent les permissions des écrans web
+        $routeName = preg_replace('/^(api\.v\d+|ajax)\./', '', $routeName);
+
         $segments = explode('.', $routeName);
         $last = array_pop($segments);
         $prefix = $segments;

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PieceJointeProjet extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**

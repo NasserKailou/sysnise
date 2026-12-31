@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PieceJointeProduit extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**
@@ -22,7 +24,7 @@ class PieceJointeProduit extends Model
 	
 	public function produit()
     {
-        return $this->belongsTo(Produit::class);
+        return $this->belongsTo(ProduitLivrable::class, 'produit_id');
     }
 
     /**

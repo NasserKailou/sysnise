@@ -136,7 +136,7 @@
 				<div class="row mb-3">
 					<div class="col-md-12">
 					  <label class="form-label">Coût total du financement</label>
-					  <input name="cout_total_financement" type="number" class="form-control">
+					  <input type="text" inputmode="decimal" data-nombre name="cout_total_financement" class="form-control">
 					</div>
 				</div>
 				<div class="row mb-3">

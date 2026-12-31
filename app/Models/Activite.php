@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\belongsToMany;
 
 class Activite extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**

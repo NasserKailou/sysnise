@@ -51,7 +51,7 @@ class PermissionController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name'        => ['required', 'string', 'max:255', self::NAME_RULE, 'unique:permissions,name'],
+            'name'        => ['required', 'string', 'max:255', self::NAME_RULE, \App\Support\Regle::unique('permissions', 'name')],
             'label'       => ['nullable', 'string', 'max:255'],
             'module'      => ['nullable', 'string', 'max:191', self::NAME_RULE],
             'description' => ['nullable', 'string'],
@@ -82,7 +82,7 @@ class PermissionController extends Controller
         $data = $request->validate([
             'name'        => $permission->is_system
                 ? ['nullable']
-                : ['required', 'string', 'max:255', self::NAME_RULE, Rule::unique('permissions', 'name')->ignore($permission->id)],
+                : ['required', 'string', 'max:255', self::NAME_RULE, \App\Support\Regle::unique('permissions', 'name', $permission->id)],
             'label'       => ['nullable', 'string', 'max:255'],
             'module'      => ['nullable', 'string', 'max:191', self::NAME_RULE],
             'description' => ['nullable', 'string'],

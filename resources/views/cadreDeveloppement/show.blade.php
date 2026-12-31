@@ -2,12 +2,6 @@
 @section('content')
 <div class="container-fluid">
 
-	<span style="color: red; font-size: 24px;">
-		@if (session('error'))
-        	{{ session('error') }}
-    	@endif
-</span>
-
 <div class="row">
         <!-- Détails du Cadre de Développement -->
         <div class="col-md-12 col-lg-12">
@@ -19,9 +13,9 @@
                     <p><strong>Intitulé :</strong> {{ $cadreDeveloppement->intitule }}</p>
                     <p><strong>Structure Responsable :</strong> {{ $cadreDeveloppement->structure_responsable }}</p>
                     <p><strong>Période :</strong> {{ $cadreDeveloppement->annee_debut }} - {{ $cadreDeveloppement->annee_fin }}</p>
-                    <p><strong>Coût total du financement :</strong> {{ number_format($cadreDeveloppement->cout_total_financement, 0, '.', ' ') }} FCFA</p>
-					<p><strong>Montant Accordé :</strong> {{ number_format($cadreDeveloppement->total_financement, 0, '.', ' ')  }} FCFA</p>
-					<p><strong>Reste à rechercher :</strong> {{ number_format(($cadreDeveloppement->cout_total_financement - $cadreDeveloppement->total_financement), 0, '.', ' ') }} FCFA</p>
+                    <p><strong>Coût total du financement :</strong> @nombre($cadreDeveloppement->cout_total_financement) FCFA</p>
+					<p><strong>Montant Accordé :</strong> @nombre($cadreDeveloppement->total_financement) FCFA</p>
+					<p><strong>Reste à rechercher :</strong> @nombre(($cadreDeveloppement->cout_total_financement - $cadreDeveloppement->total_financement)) FCFA</p>
 					<p><strong>Description :</strong> {{ $cadreDeveloppement->description }}</p>
 					<div class="d-flex gap-2 mt-3">
 						<a href="{{ route('cadre_developpements.financementParBailleur', $cadreDeveloppement->id) }}"
@@ -87,7 +81,6 @@
                                 <td>{{ $piece->intitule }}</td>
                                 <td class="text-center table-icons">
                                     <a href="{{ asset('storage/'.$piece->fichier) }}" target="_blank" class="btn btn-sm btn-success"><i class="fa fa-download"></i></a>
-									<!--<a href="{{ route('cadre_developpements.piece_jointes.edit', [$cadreDeveloppement->id, $piece->id]) }}" class="btn btn-sm btn-primary"><i class="fa fa-edit"></i></a>-->
                                     <form action="{{ route('cadre_developpements.piece_jointes.destroy', [$cadreDeveloppement->id, $piece->id]) }}" method="POST" style="display:inline-block;">
                                         @csrf
                                         @method('DELETE')

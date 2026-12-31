@@ -32,7 +32,7 @@
 						  <label class="form-label">Financement acquis (FCFA) 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="number" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" required>
 						</div>
 						
 					</div>
@@ -68,11 +68,11 @@
                             @foreach($financementParBailleurs as $financement)
                             <tr>
                                 <td class="text-left">{{ $financement->bailleur->intitule ?? '-'  }}</td>
-								<td class="text-left">{{ $financement->montant ?? '-' }}</td>
+								<td class="montant">@nombre($financement->montant)</td>
                                 {{-- total_mobilise / total_consomme viennent de withSum() dans le contrôleur : plus de requête par ligne --}}
-                                <td class="text-left">{{ $financement->total_mobilise ?? 0 }}</td>
-                                <td class="text-left">{{ $financement->total_consomme ?? 0 }}</td>
-                                <td class="text-left">{{ $financement->montant - ($financement->total_mobilise ?? 0) }}</td>
+                                <td class="montant">@nombre($financement->total_mobilise)</td>
+                                <td class="montant">@nombre($financement->total_consomme)</td>
+                                <td class="montant">@nombre($financement->montant - ($financement->total_mobilise ?? 0))</td>
 								
 								<td class="text-center table-icons">
                                     <a href="{{ route('cadre_developpements.financementParBailleur.edit', [$cadreDeveloppement->id,$financement?->id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>

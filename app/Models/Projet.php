@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\belongsToMany;
 
 class Projet extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 
     /**
@@ -136,7 +138,7 @@ class Projet extends Model
 	public function bailleurs()
     {
         return $this->belongsToMany(
-            Secteur::class,           // modèle lié
+            Bailleur::class,           // modèle lié
             'projet_bailleur',        // nom de la table pivot
             'projet_id',          // clé étrangère locale dans pivot
             'bailleur_id'              // clé étrangère du modèle lié

@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class RoutePermission extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $fillable = ["route_key", "permission_id"];
 
     protected static function booted(): void

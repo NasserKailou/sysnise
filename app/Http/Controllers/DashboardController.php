@@ -95,7 +95,7 @@ class DashboardController extends Controller
                 ->where('type_cadre_developpement_id', 1)
                 ->whereNull('deleted_on')
                 ->count(),
-            'total_indicateurs'    => DB::table('indicateurs')->count(),
+            'total_indicateurs'    => DB::table('indicateurs')->whereNull('deleted_on')->count(),
             'total_financement'    => $totalFinancement,
             'total_budget_prevu'   => $budgetPrevu,
             'total_budget_depense' => $budgetDepense,
@@ -122,6 +122,7 @@ class DashboardController extends Controller
             ->join('secteurs as s', 'ps.secteur_id', '=', 's.id')
             ->select('s.intitule as secteur', DB::raw('SUM(ppf.montant) as montant'))
             ->whereNull('ppf.deleted_on')->whereNull('p.deleted_on')
+            ->whereNull('ps.deleted_on')->whereNull('s.deleted_on')
             ->groupBy('s.id', 's.intitule')->orderByDesc('montant')->get();
     }
 
@@ -132,7 +133,8 @@ class DashboardController extends Controller
             ->join('projet_zone as pz', 'p.id', '=', 'pz.projet_id')
             ->join('zones as z', 'pz.zone_id', '=', 'z.id')
             ->select('z.intitule as region', DB::raw('SUM(ppf.montant) as montant'))
-            ->where('z.niveau', 2)->whereNull('ppf.deleted_on')->whereNull('p.deleted_on')
+            ->where('z.niveau', 2)->whereNull('ppf.deleted_on')
+            ->whereNull('pz.deleted_on')->whereNull('z.deleted_on')->whereNull('p.deleted_on')
             ->groupBy('z.id', 'z.intitule')->orderByDesc('montant')->get();
     }
 
@@ -141,7 +143,7 @@ class DashboardController extends Controller
         return DB::table('projets as p')
             ->join('statut_projets as sp', 'p.statut_projet_id', '=', 'sp.id')
             ->select('sp.intitule as statut', DB::raw('COUNT(*) as nombre'))
-            ->whereNull('p.deleted_on')
+            ->whereNull('p.deleted_on')->whereNull('sp.deleted_on')
             ->groupBy('sp.id', 'sp.intitule')->orderByDesc('nombre')->get();
     }
 
@@ -150,7 +152,8 @@ class DashboardController extends Controller
         return DB::table('projet_plan_financements as ppf')
             ->join('bailleurs as b', 'ppf.bailleur_id', '=', 'b.id')
             ->select('b.intitule as bailleur', DB::raw('SUM(ppf.montant) as montant'))
-            ->whereNull('ppf.deleted_on')
+            ->join('projets as p', 'ppf.projet_id', '=', 'p.id')
+            ->whereNull('ppf.deleted_on')->whereNull('p.deleted_on')->whereNull('b.deleted_on')
             ->groupBy('b.id', 'b.intitule')->orderByDesc('montant')->limit(10)->get();
     }
 
@@ -159,7 +162,8 @@ class DashboardController extends Controller
         return DB::table('projet_budget_annuels as pba')
             ->join('statut_budgets as sb', 'pba.statut_budget_id', '=', 'sb.id')
             ->select('pba.annee', 'sb.intitule as type', DB::raw('SUM(pba.montant) as montant'))
-            ->whereNull('pba.deleted_on')
+            ->join('projet_plan_financements as ppf', 'pba.plan_financement_id', '=', 'ppf.id')
+            ->whereNull('pba.deleted_on')->whereNull('ppf.deleted_on')
             ->groupBy('pba.annee', 'sb.id', 'sb.intitule')
             ->orderBy('pba.annee')->get();
     }
@@ -182,6 +186,7 @@ class DashboardController extends Controller
 
         $secteurs = DB::table('projet_secteur as ps')
             ->join('secteurs as s', 'ps.secteur_id', '=', 's.id')
+            ->whereNull('ps.deleted_on')->whereNull('s.deleted_on')
             ->groupBy('ps.projet_id')
             ->select('ps.projet_id')
             ->selectRaw("STRING_AGG(DISTINCT s.intitule, ', ') AS secteurs");

@@ -82,7 +82,7 @@ class TableauBordService
     public function mesures(object $p): object
     {
         $debut = $this->date($p->date_demarrage_effectif ?? null) ?? $this->date($p->date_debut_effective ?? null) ?? $this->date($p->date_debut_prevue ?? null);
-        $fin = $this->date($p->periode_prorogation ?? null) ?? $this->date($p->date_fin_prevue ?? null);
+        $fin = $this->date($p->date_prorogation ?? null) ?? $this->date($p->date_fin_prevue ?? null);
         $p->debut = $debut;
         $p->fin = $fin;
         $p->temps = null;
@@ -131,7 +131,7 @@ class TableauBordService
             'completude' => $projets->count() ? round($projets->avg('completude')) : null,
             'suivi_annee' => $exec->count() ? round($exec->where('suivi_annee', true)->count() * 100 / $exec->count()) : null,
             'sans_suivi' => $exec->where('suivi_annee', false)->count(),
-            'par_statut' => DB::table('statut_projets')->orderBy('id')->get()->map(fn ($s) => (object) [
+            'par_statut' => DB::table('statut_projets')->whereNull('deleted_on')->orderBy('id')->get()->map(fn ($s) => (object) [
                 'id' => $s->id, 'intitule' => $s->intitule,
                 'nb' => $projets->where('statut_projet_id', $s->id)->count(),
             ]),
@@ -192,7 +192,7 @@ class TableauBordService
     /** Nombre de valeurs d'indicateurs à un statut donné (en_attente, valide, rejete). */
     public function valeursIndicateurs(string $statut): int
     {
-        return (int) DB::table('donnee_indicateurs')->where('statut', $statut)->count();
+        return (int) DB::table('donnee_indicateurs')->where('statut', $statut)->whereNull('deleted_on')->count();
     }
 
     /* ------------------------------------------------------------------
@@ -246,24 +246,24 @@ class TableauBordService
         WITH RECURSIVE arbre AS (
             SELECT o.cadre_developpement_id AS cd, c.id
             FROM orientation_cadre_developpements o JOIN cadre_logiques c ON c.id = o.cadre_logique_id
-            WHERE o.cadre_developpement_id IN ($in)
+            WHERE o.cadre_developpement_id IN ($in) AND o.deleted_on IS NULL AND c.deleted_on IS NULL
             UNION
-            SELECT a.cd, c.id FROM cadre_logiques c JOIN arbre a ON c.cadre_logique_id = a.id
+            SELECT a.cd, c.id FROM cadre_logiques c JOIN arbre a ON c.cadre_logique_id = a.id WHERE c.deleted_on IS NULL
         ),
         ind AS (
-            SELECT DISTINCT a.cd, m.indicateur_id FROM arbre a JOIN cadre_mesure_resultats m ON m.cadre_logique_id = a.id
+            SELECT DISTINCT a.cd, m.indicateur_id FROM arbre a JOIN cadre_mesure_resultats m ON m.cadre_logique_id = a.id AND m.deleted_on IS NULL
         ),
         val AS (
             SELECT d.indicateur_id, d.nature_donnee_id, d.statut, d.valeur, pe.intitule AS periode
             FROM donnee_indicateurs d JOIN periodes pe ON pe.id = d.periode_id
-            WHERE d.indicateur_id IN (SELECT indicateur_id FROM ind)
+            WHERE d.indicateur_id IN (SELECT indicateur_id FROM ind) AND d.deleted_on IS NULL
         )
         SELECT ind.cd, i.id, i.code, i.intitule, i.unite,
             (SELECT v.valeur FROM val v WHERE v.indicateur_id = i.id AND v.nature_donnee_id = 3 ORDER BY v.periode ASC LIMIT 1) AS reference,
             (SELECT v.valeur FROM val v WHERE v.indicateur_id = i.id AND v.nature_donnee_id = 1 ORDER BY v.periode DESC LIMIT 1) AS cible,
             (SELECT v.valeur FROM val v WHERE v.indicateur_id = i.id AND v.nature_donnee_id = 2 AND v.statut = 'valide' ORDER BY v.periode DESC LIMIT 1) AS realise,
             (SELECT v.periode FROM val v WHERE v.indicateur_id = i.id AND v.nature_donnee_id = 2 AND v.statut = 'valide' ORDER BY v.periode DESC LIMIT 1) AS periode_realise
-        FROM ind JOIN indicateurs i ON i.id = ind.indicateur_id
+        FROM ind JOIN indicateurs i ON i.id = ind.indicateur_id AND i.deleted_on IS NULL
         ORDER BY ind.cd, i.code";
         return collect(DB::select($sql))->map(function ($r) {
             foreach (['reference', 'cible', 'realise'] as $k) {
@@ -326,7 +326,7 @@ class TableauBordService
             ->where('p.id', $id)
             ->first(['p.*', 'pr.intitule as priorite', 'cd.intitule as cadre']);
 
-        $zones = DB::table('projet_zone as pz')->join('zones as z', 'z.id', '=', 'pz.zone_id')->where('pz.projet_id', $id)->get(['z.intitule', 'z.niveau']);
+        $zones = DB::table('projet_zone as pz')->join('zones as z', 'z.id', '=', 'pz.zone_id')->where('pz.projet_id', $id)->whereNull('pz.deleted_on')->whereNull('z.deleted_on')->get(['z.intitule', 'z.niveau']);
 
         // Budget par année
         $annees = DB::table('projet_budget_annuels as b')->join('projet_plan_financements as f', 'f.id', '=', 'b.plan_financement_id')
@@ -348,9 +348,9 @@ class TableauBordService
         $indicateurs = collect();
         if ($p->cadre_developpement_id) {
             $arbre = "WITH RECURSIVE arbre AS (
-                SELECT c.id FROM orientation_cadre_developpements o JOIN cadre_logiques c ON c.id = o.cadre_logique_id WHERE o.cadre_developpement_id = ?
-                UNION SELECT c.id FROM cadre_logiques c JOIN arbre a ON c.cadre_logique_id = a.id)";
-            $activites = collect(DB::select("$arbre SELECT COALESCE(s.intitule,'Sans statut') as statut, s.id, COUNT(*) as nb FROM activites a2 LEFT JOIN statut_activites s ON s.id = a2.statut_activite_id WHERE a2.cadre_logique_id IN (SELECT id FROM arbre) GROUP BY s.id, s.intitule ORDER BY s.id", [$p->cadre_developpement_id]));
+                SELECT c.id FROM orientation_cadre_developpements o JOIN cadre_logiques c ON c.id = o.cadre_logique_id WHERE o.cadre_developpement_id = ? AND o.deleted_on IS NULL AND c.deleted_on IS NULL
+                UNION SELECT c.id FROM cadre_logiques c JOIN arbre a ON c.cadre_logique_id = a.id WHERE c.deleted_on IS NULL)";
+            $activites = collect(DB::select("$arbre SELECT COALESCE(s.intitule,'Sans statut') as statut, s.id, COUNT(*) as nb FROM activites a2 LEFT JOIN statut_activites s ON s.id = a2.statut_activite_id WHERE a2.deleted_on IS NULL AND a2.cadre_logique_id IN (SELECT id FROM arbre) GROUP BY s.id, s.intitule ORDER BY s.id", [$p->cadre_developpement_id]));
             $indicateurs = $this->indicateursDesCadres([$p->cadre_developpement_id]);
         }
         $nbAct = (int) $activites->sum('nb');
@@ -358,10 +358,10 @@ class TableauBordService
 
         // Gouvernance
         $an = (int) date('Y');
-        $pilotage = DB::table('projet_pilotage_annees')->where('projet_id', $id)->orderBy('annee')->get();
+        $pilotage = DB::table('projet_pilotage_annees')->whereNull('deleted_on')->where('projet_id', $id)->orderBy('annee')->get();
         $pilAn = $pilotage->firstWhere('annee', $an);
-        $audit = DB::table('projet_audits_exercices')->where('projet_id', $id)->orderByDesc('exercice')->first();
-        $rapport = DB::table('projet_rapports')->where('projet_id', $id)->orderByDesc('date_rapport')->first();
+        $audit = DB::table('projet_audits_exercices')->whereNull('deleted_on')->where('projet_id', $id)->orderByDesc('exercice')->first();
+        $rapport = DB::table('projet_rapports')->whereNull('deleted_on')->where('projet_id', $id)->orderByDesc('date_rapport')->first();
 
         $alertes = [];
         if ($ligne->alerte && $ligne->alerte[1] !== 'Financement à rechercher') {

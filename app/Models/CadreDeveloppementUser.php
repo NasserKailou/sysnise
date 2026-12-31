@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CadreDeveloppementUser extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
      use HasFactory;
 
     protected $table = 'cadre_developpement_users';

@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class NatureFinancement extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
+    /** Tant que ces colonnes la référencent, la ligne ne peut pas être supprimée. */
+    protected array $utiliseePar = ['projet_plan_financements.nature_financement_id', 'recherche_financements.nature_financement_id'];
+
     use HasFactory;
 
     /**

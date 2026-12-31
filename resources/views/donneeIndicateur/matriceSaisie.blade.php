@@ -28,66 +28,36 @@
                         </thead>
 
                         <tbody>
-                            @foreach($matrice as $m)
-
-                                @php
-                                    /**
-                                     * Clé métier stable pour la ligne
-                                     * (identique à celle utilisée côté contrôleur)
-                                     */
-                                    $modaliteKey = implode('_', [
-                                        $m['nature_donnee_id'],
-                                        $m['indicateur_id'],
-                                        $m['zone_id'],
-                                        $m['source_indicateur_id'],
-                                        $m['unite_indicateur_id'],
-                                        $m['commentaire_valeur_indicateur_id']
-                                    ]);
-                                @endphp
-
+                            @forelse($matrice as $m)
                                 <tr>
-									{{--
+                                    <td>{{ $indicateursData[$m['indicateur_id']] ?? '—' }}</td>
                                     <td>
-									{{ $natureDonnees[$m['nature_donnee_id']] }}
-									</td>
-									--}}
-                                    <td>{{ $indicateursData[$m['indicateur_id']] }}</td>
-
-                                    {{-- Colonne Désagrégations + champs cachés --}}
-                                    <td>
-                                        @if(!empty($m['desagregations']))
-                                            <ul class="mb-0 ps-3">
-                                                @foreach($m['desagregations'] as $desag)
-                                                    <li>{{ $desag['intitule'] }}</li>
-
-                                                    {{-- Transmission de la désagrégation --}}
-                                                    <input type="hidden"
-                                                           name="desagregations[{{ $modaliteKey }}][]"
-                                                           value="{{ $desag['id'] }}">
-                                                @endforeach
-                                            </ul>
-                                        @else
+                                        @forelse($m['desagregations'] as $desagregation)
+                                            <span class="badge text-bg-light border">{{ $desagregation }}</span>
+                                        @empty
                                             <span class="text-muted">Aucune</span>
-                                        @endif
+                                        @endforelse
                                     </td>
+                                    <td>{{ $zones[$m['zone_id']] ?? '—' }}</td>
+                                    <td>{{ $sources[$m['source_indicateur_id']] ?? '—' }}</td>
+                                    <td>{{ $unites[$m['unite_indicateur_id']] ?? '—' }}</td>
 
-                                    <td>{{ $zones[$m['zone_id']] }}</td>
-                                    <td>{{ $sources[$m['source_indicateur_id']] }}</td>
-                                    <td>{{ $unites[$m['unite_indicateur_id']] }}</td>
-                                    {{--<td>{{ $commentaires[$m['commentaire_valeur_indicateur_id']] }}</td>--}}
-
-                                    {{-- Colonnes de saisie par période --}}
                                     @foreach($periodesData as $p)
                                         <td>
-                                            <input type="number" step="any" 
-                                                   class="form-control form-control-sm"
-                                                   name="valeurs[{{ $modaliteKey }}][{{ $p->id }}]"
-                                                   value="">
+                                            <input type="number" step="any" class="form-control form-control-sm text-end"
+                                                   style="min-width: 7rem"
+                                                   name="valeurs[{{ $m['cle'] }}][{{ $p->id }}]"
+                                                   value="{{ $m['valeurs'][$p->id] ?? '' }}">
                                         </td>
                                     @endforeach
                                 </tr>
-
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="{{ 5 + $periodesData->count() }}" class="text-muted text-center">
+                                        Aucune valeur n’existe encore pour ces indicateurs : utilisez la saisie ligne à ligne ou l’import Excel.
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>

@@ -136,7 +136,7 @@
 						  <label class="form-label">Coût global (FCFA) 
 							<span style="color: red;">*</span>
 						  </label>
-						  <input name="montant" type="number" class="form-control" required>
+						  <input type="text" inputmode="decimal" data-nombre name="montant" class="form-control" required>
 						</div>
 						
 					</div>
@@ -172,10 +172,10 @@
                             @foreach($financementParResultats as $financement)
                             <tr>
                                 <td class="text-left">{{ $financement->cadreLogique->intitule ?? '-'  }}</td>
-								<td class="text-left">{{ $financement->montant ?? '-' }}</td>
-                                <td class="text-left">{{ $financement?->montantMobilises()->whereNull('deleted_on')->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement?->montantConsommes()->whereNull('deleted_on')->sum('montant') ?? 0  }}</td>
-                                <td class="text-left">{{ $financement->montant - $financement?->montantMobilises()->whereNull('deleted_on')->sum('montant')  ?? '-' }}</td>
+								<td class="montant">@nombre($financement->montant)</td>
+                                <td class="montant">@nombre($financement?->montantMobilises()->whereNull('deleted_on')->sum('montant'))</td>
+                                <td class="montant">@nombre($financement?->montantConsommes()->whereNull('deleted_on')->sum('montant'))</td>
+                                <td class="montant">@nombre($financement->montant - $financement?->montantMobilises()->whereNull('deleted_on')->sum('montant'))</td>
 								
 								<td class="text-center table-icons">
                                     <a href="{{ route('cadre_developpements.financementParResultat.edit', [$cadreDeveloppement->id,$financement?->id]) }}" class="btn btn-sm btn-secondary" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier"><i class="fa fa-edit"></i></a>

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produit extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
 	protected $table = 'cadre_logiques';
     use HasFactory;
 	protected $fillable = [

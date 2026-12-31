@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 
 class RechercheFinancement extends Pivot
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $table = 'recherche_financements';
 
     protected $fillable = [

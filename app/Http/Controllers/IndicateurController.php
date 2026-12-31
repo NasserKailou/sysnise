@@ -22,7 +22,7 @@ class IndicateurController extends Controller
 	public function upload(Request $request)
 	{
 		$request->validate([
-			'file' => 'required|mimes:xlsx,csv,xls',
+			'file' => ['required', 'file', 'mimes:xlsx,csv,xls', 'max:10240'],
 		]);
 
 		$import = new IndicateursImport();
@@ -31,8 +31,6 @@ class IndicateurController extends Controller
 
 		// Récupération des indicateurs non insérés
 		$failedIndicateurs = $import->getFailedRows();
-		
-		//print_r($failedIndicateurs);die();
 		if (!empty($failedIndicateurs)) {
 			return redirect()->back()->with([
 				'warning' => 'Certains indicateurs n\'ont pas été importés.',

@@ -88,9 +88,23 @@ class AccessManager
         return $this->memo['routes'] ??= Cache::rememberForever(
             'access.routes.v' . $this->version(),
             fn () => RoutePermission::query()
-                ->leftJoin('permissions', 'permissions.id', '=', 'route_permissions.permission_id')
+                ->leftJoin('permissions', fn ($j) => $j->on('permissions.id', '=', 'route_permissions.permission_id')->whereNull('permissions.deleted_on'))
                 ->pluck('permissions.name', 'route_permissions.route_key')
                 ->all()
         );
+    }
+
+    /** Même règle que le middleware « route.permission », pour masquer les liens interdits. */
+    public function peutOuvrir($user, string $routeName): bool
+    {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+        $map = $this->routeMap();
+        if (! array_key_exists($routeName, $map)) {
+            return config('access.unmapped_routes', 'deny') === 'allow';
+        }
+
+        return $map[$routeName] === null || $user->hasPermission($map[$routeName]);
     }
 }

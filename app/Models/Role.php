@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     protected $fillable = ["name", "label", "description", "is_system"];
 
     protected $casts = [

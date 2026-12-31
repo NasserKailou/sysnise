@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\CadreDeveloppement;
+use App\Models\Projet;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
 
@@ -79,11 +81,37 @@ class Perimetre
             'projet' => $q->where(function ($w) use ($alias, $uid) {
                 $w->where("$alias.user_id", $uid)
                   ->orWhereIn("$alias.id", function ($s) use ($uid) {
-                      $s->select('projet')->from('projet_users')->where('userr', $uid);
+                      $s->select('projet')->from('projet_users')->where('userr', $uid)->whereNull('deleted_on');
                   });
             }),
             default => $q,
         };
+    }
+
+    /** Le compte peut-il ouvrir ce projet ? (même règle pour l'écran web et l'API) */
+    public function accede(Projet $projet): bool
+    {
+        return $this->user->isSuperAdmin()
+            || $this->voitTout()
+            || $this->memeTutelle($projet->institution_tutelle_id)
+            || (int) $projet->user_id === (int) $this->user->id
+            || $projet->projetUsers()->where('userr', $this->user->id)->exists();
+    }
+
+    /** Le compte peut-il ouvrir ce cadre de résultats ? */
+    public function accedeAuCadre(CadreDeveloppement $cadre): bool
+    {
+        return $this->user->isSuperAdmin()
+            || $this->voitTout()
+            || $this->memeTutelle($cadre->institution_tutelle_id)
+            || (int) $cadre->user_id === (int) $this->user->id
+            || $cadre->cadreDeveloppementUsers()->where('userr', $this->user->id)->exists()
+            || Projet::where('cadre_developpement_id', $cadre->id)->get()->contains(fn (Projet $p) => $this->accede($p));
+    }
+
+    private function memeTutelle(mixed $tutelle): bool
+    {
+        return $tutelle !== null && (int) $tutelle === (int) $this->user->institution_tutelle_id;
     }
 
     /** Phrase qui décrit le périmètre affiché. */

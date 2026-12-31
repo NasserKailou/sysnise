@@ -335,3 +335,61 @@ a { color: var(--sn-bleu); }
 .sn-verdict.moyen { background: #fdf3cf; color: #7a5d00; }
 .sn-chaine.mots { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 .sn-chaine.mots b { font-size: 14px; }
+
+/* =====================================================================
+   Mise en page commune : menu, tableaux, formulaires
+   ===================================================================== */
+.main-sidebar .nav-sidebar .nav-link.active,
+.main-sidebar .nav-sidebar .nav-treeview .nav-link.active {
+  background: #fff !important; color: var(--sn-nuit) !important; font-weight: 700; box-shadow: inset 4px 0 0 var(--sn-orange) !important;
+}
+.nav-sidebar .sn-groupe.menu-open > .nav-link { background: transparent !important; }
+.nav-sidebar .sn-groupe > .nav-link .right { transition: transform .2s ease; }
+.nav-sidebar .sn-groupe.menu-open > .nav-link .right { transform: rotate(90deg); }
+.nav-sidebar .nav-link p { white-space: normal; }
+.nav-sidebar .sn-puce { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; margin: 0 .85rem 0 .55rem; vertical-align: middle; }
+
+.page-entete { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.page-compteur { font-size: 12px; color: var(--sn-gris); background: var(--sn-pale); border-radius: 999px; padding: 3px 10px; }
+
+.sn-defilement, .table-responsive, .dt-layout-table > div { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.sn-table { width: 100%; margin-bottom: 0; font-size: 13px; background: var(--sn-blanc); border-collapse: separate; border-spacing: 0; }
+table.sn-table > thead > tr > th { background: var(--sn-pale) !important; color: var(--sn-marine) !important; border: 0 !important; padding: 9px 10px; vertical-align: middle; }
+table.sn-table > thead > tr:first-child > th:first-child { border-top-left-radius: 8px; }
+table.sn-table > thead > tr:first-child > th:last-child { border-top-right-radius: 8px; }
+table.sn-table > tbody > tr > td { padding: 8px 10px; border: 0 !important; border-bottom: 1px solid var(--sn-trait) !important; vertical-align: middle; --bs-table-accent-bg: transparent; }
+table.sn-table > tbody > tr:hover > td { background: var(--sn-fond); }
+table.sn-table .montant, table.sn-table th.montant { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.sn-table .table-icons { text-align: right !important; white-space: nowrap; width: 1%; }
+table.sn-table .table-icons .btn { padding: 3px 8px; }
+table.sn-table .table-icons form { display: inline-block; margin: 0; }
+.dt-container .dt-search input { min-width: 220px; }
+.dt-container .dt-layout-row { row-gap: 8px; }
+
+.card-body { overflow-wrap: anywhere; }
+.form-label { font-weight: 600; font-size: 13px; }
+input[data-nombre] { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Arbres zTree restants (zones, composantes, sélections) */
+.ztree li { line-height: 1.5; }
+.ztree li a { height: auto !important; padding: 3px 6px !important; border-radius: 7px; white-space: normal; }
+.ztree li a:hover { background: var(--sn-pale); text-decoration: none; }
+.ztree li a.curSelectedNode { background: var(--sn-marine) !important; border: 0 !important; color: #fff !important; }
+.ztree li a span.node_name { font-size: 13.5px; }
+
+@media (max-width: 767px) {
+  .content .container-fluid { padding-left: 8px; padding-right: 8px; }
+  .card-body { padding: .85rem; }
+  table.sn-table > thead > tr > th, table.sn-table > tbody > tr > td { padding: 7px 8px; }
+  .dt-container .dt-search input { min-width: 0; width: 100%; }
+}
+
+/* Petits écrans : barres de boutons sur plusieurs lignes, tableaux riches défilables sans colonnes écrasées */
+@media (max-width: 767px) {
+  .content-wrapper .btn-group { flex-wrap: wrap; row-gap: 6px; }
+  .content-wrapper .btn-group > .btn, .content-wrapper .btn-group > .btn-group { flex: 1 1 auto; }
+  .sn-defilement > table.sn-large { min-width: 780px; }
+}
+/* Les mots et les nombres ne sont jamais coupés au milieu dans un tableau */
+.content-wrapper .sn-table td, .content-wrapper .sn-table th { word-break: normal !important; overflow-wrap: normal !important; }
+@media (max-width: 767px) { .content-wrapper .sn-table.sn-large td { min-width: 3.5rem; } }

@@ -61,7 +61,7 @@
 							</td>
 							
 							<td>
-								<select name="desagregation_id[]" class="form-control select2" required style="width:100px">
+								<select name="desagregation_id[]" class="form-control select2" style="width:100px">
 									<option value="">----</option>
 									@foreach($desagregations as $d)
 										<option value="{{ $d->id }}">{{ $d->intitule }}</option>
@@ -97,7 +97,7 @@
 							</td>
 
 							<td>
-								<select name="commentaire_valeur_indicateur_id[]" class="form-control select2" style="width:80px">
+								<select name="commentaire_valeur_indicateur_id[]" class="form-control select2" required style="width:80px">
 									<option value="">----</option>
 									@foreach($commentaires as $c)
 										<option value="{{ $c->id }}">{{ $c->intitule }}</option>

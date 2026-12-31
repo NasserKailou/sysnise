@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EtudeDisponible extends Model
 {
+    use \App\Models\Concerns\SuppressionLogique;
+
     use HasFactory;
 	protected $table = 'projet_etude_disponible';
 
