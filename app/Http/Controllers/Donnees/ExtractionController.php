@@ -51,13 +51,20 @@ class ExtractionController extends Controller
 
     public function formulaire()
     {
+        $perimetre = Perimetre::pour(auth()->user());
+
         return view('donneeIndicateur.extractionDonnees', [
             'breadcrumb' => 'Cadre stratégique > Extraction de données',
-            'cadre_logiques' => DB::table('view_cadre_logique_des_cadres_strategiques')->get(),
-            'indicateurs' => Indicateur::where('type_indicateur_id', 1)->orderBy('intitule')->get(),
-            'periodes' => Periode::orderByDesc('intitule')->get(),
-            'zones' => Zone::orderBy('intitule')->get(),
-            'nature_donnees' => NatureDonnee::orderBy('id')->get(),
+            // Seuls les cadres du périmètre proposent le cadre de mesure complet.
+            'cadres' => CadreDeveloppement::where('type_cadre_developpement_id', 1)->orderBy('intitule')->get()
+                ->filter(fn (CadreDeveloppement $cadre) => $perimetre->accedeAuCadre($cadre))->values(),
+            'resultats' => DB::table('view_cadre_logique_des_cadres_strategiques')->get(),
+            'liens' => DB::table('cadre_mesure_resultats')->whereNull('deleted_on')
+                ->get(['cadre_logique_id', 'indicateur_id']),
+            'indicateurs' => Indicateur::where('type_indicateur_id', 1)->orderBy('intitule')->get(['id', 'code', 'intitule']),
+            'periodes' => Periode::orderByDesc('intitule')->get(['id', 'intitule']),
+            'zones' => Zone::orderBy('intitule')->get(['id', 'zone_id', 'intitule']),
+            'natures' => NatureDonnee::orderBy('id')->get(['id', 'intitule']),
         ]);
     }
 
@@ -77,7 +84,7 @@ class ExtractionController extends Controller
 
         $requete = DB::table('indicateurs')
             ->whereNull('indicateurs.deleted_on')
-            ->leftJoin('view_extraction_donnees as v', 'indicateurs.id', '=', 'v.indicateur_id')
+            ->join('view_extraction_donnees as v', 'indicateurs.id', '=', 'v.indicateur_id')
             ->select(array_merge(
                 ['indicateurs.id as indicateur_id', 'indicateurs.intitule as indicateur_intitule'],
                 array_map(fn ($c) => "v.$c", $colonnes)
@@ -92,7 +99,8 @@ class ExtractionController extends Controller
             }
         }
 
-        return response()->json($requete->get());
+        return response()->json($requete->orderBy('indicateurs.intitule')->orderBy('v.zone_intitule')
+            ->orderBy('v.periode_intitule')->get());
     }
 
     private function cadre(string $id): CadreDeveloppement
