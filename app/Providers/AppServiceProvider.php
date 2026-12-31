@@ -10,6 +10,7 @@ use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\VerifierPerimetre;
 use App\Models\Concerns\HasAccessControl;
 use App\Support\Access\AccessManager;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Sans cela Laravel produit une pagination Tailwind (icônes géantes sous Bootstrap)
+        Paginator::defaultView('pagination.sysnise');
+
         // Alias de middlewares (valable pour Laravel 9, 10, 11 et 12)
         Route::aliasMiddleware("route.permission", CheckRoutePermission::class);
         Route::aliasMiddleware("permission", PermissionMiddleware::class);
