@@ -30,16 +30,17 @@ foreach ([
     'type_produits' => Referentiel\TypeProduitController::class,
     'unite_indicateurs' => Referentiel\UniteIndicateurController::class,
 ] as $uri => $controleur) {
+    // Export et import Excel (déclarés avant la ressource : « export » n'est pas un identifiant)
+    $nom = ['source_indicateurs' => 'sourceIndicateurs', 'unite_indicateurs' => 'uniteIndicateurs'][$uri] ?? $uri;
+    Route::get("$uri/export", [$controleur, 'export'])->name("$uri.export");
+    Route::post("$uri/upload", [$controleur, 'upload'])->name("$nom.upload");
+
     Route::resource($uri, $controleur);
 }
 
-// Imports Excel
-Route::post('periodes/upload', [Referentiel\PeriodeController::class, 'upload'])->name('periodes.upload');
-Route::post('source_indicateurs/upload', [Referentiel\SourceIndicateurController::class, 'upload'])->name('sourceIndicateurs.upload');
-Route::post('unite_indicateurs/upload', [Referentiel\UniteIndicateurController::class, 'upload'])->name('uniteIndicateurs.upload');
-
 Route::controller(ZoneController::class)->prefix('zones')->name('zones.')->group(function () {
     Route::get('/', 'index')->name('index');
+    Route::get('/export', 'export')->name('export');
     Route::get('/upload', 'showUploadForm')->name('showUploadForm');
     Route::post('/upload', 'upload')->name('upload');
 });

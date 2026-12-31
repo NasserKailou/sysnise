@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers\Referentiel;
 
+use App\Exports\TableauExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReferentielRequest;
+use App\Imports\ReferentielImport;
 use App\Support\Regle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Liste, création, modification et suppression logique d'un référentiel.
@@ -23,9 +27,6 @@ abstract class ReferentielController extends Controller
     protected string $route;
 
     protected string $titre;
-
-    /** Classe d'import Excel (facultatif). */
-    protected ?string $import = null;
 
     /** @return array<string,array{libelle:string,regles:array,options?:\Closure,affiche?:\Closure}> */
     public function champs(): array
@@ -93,22 +94,43 @@ abstract class ReferentielController extends Controller
         return redirect()->route("{$this->route}.index")->with('success', 'Élément supprimé avec succès.');
     }
 
-    public function upload(Request $request): RedirectResponse
+    /** Export Excel ; le fichier obtenu peut être complété puis réimporté. */
+    public function export(): BinaryFileResponse
     {
-        abort_if($this->import === null, 404);
-        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120']]);
+        $champs = $this->champsAvecOptions();
+        $titres = array_merge(['id'], array_map(ReferentielImport::colonne(...), array_keys($champs)));
 
-        $import = new $this->import();
-        Excel::import($import, $request->file('file'));
+        $lignes = $this->modele::query()->orderBy('intitule')->get()->map(function ($element) use ($champs) {
+            $ligne = [$element->id];
+            foreach ($champs as $nom => $champ) {
+                $ligne[] = isset($champ['options']) ? ($champ['options'][$element->{$nom}] ?? '') : $element->{$nom};
+            }
 
-        $rejets = method_exists($import, 'getFailedRows') ? $import->getFailedRows() : [];
+            return $ligne;
+        });
 
-        return $rejets
-            ? back()->with('error', count($rejets).' ligne(s) non importée(s) (doublons ou valeurs invalides).')
-            : back()->with('success', 'Import effectué avec succès.');
+        return Excel::download(new TableauExport($titres, $lignes), $this->route.'_'.now()->format('Y-m-d').'.xlsx');
     }
 
-    private function donneesVue(): array
+    public function upload(Request $request): RedirectResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:5120']]);
+
+        $import = new ReferentielImport($this->modele, $this->champsAvecOptions(), $this->regles(...));
+        DB::transaction(fn () => Excel::import($import, $request->file('file')));
+
+        $bilan = "Import terminé : {$import->ajoutees} ajouté(s), {$import->modifiees} modifié(s), {$import->inchangees} inchangé(s).";
+        if ($import->rejets === []) {
+            return back()->with('success', $bilan);
+        }
+
+        $reste = count($import->rejets) - 10;
+
+        return back()->with('warning', $bilan.' '.count($import->rejets).' ligne(s) refusée(s). '
+            .implode(' ', array_slice($import->rejets, 0, 10)).($reste > 0 ? " (et {$reste} autre(s))" : ''));
+    }
+
+    private function champsAvecOptions(): array
     {
         $champs = $this->champs();
         foreach ($champs as &$champ) {
@@ -117,11 +139,15 @@ abstract class ReferentielController extends Controller
             }
         }
 
+        return $champs;
+    }
+
+    private function donneesVue(): array
+    {
         return [
-            'champs' => $champs,
+            'champs' => $this->champsAvecOptions(),
             'route' => $this->route,
             'titre' => $this->titre,
-            'avecImport' => $this->import !== null,
         ];
     }
 }

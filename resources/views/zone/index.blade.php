@@ -233,9 +233,14 @@
 				<div class="card">
 				  <div class="card-header d-flex  align-items-center">
 					<strong>Zones</strong>
-					<a id="uploadZones" href="#" class="ms-auto text-muted" title="Importer">
-						<i class="fas fa-file-upload"></i>
-					</a>
+					<div class="ms-auto d-flex gap-2">
+						@if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'zones.export'))
+							<a href="{{ route('zones.export') }}" class="btn btn-sm btn-outline-success"><i class="fas fa-file-excel"></i> Exporter</a>
+						@endif
+						@if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'zones.upload'))
+							<a id="uploadZones" href="#" class="btn btn-sm btn-outline-primary"><i class="fas fa-file-upload"></i> Importer</a>
+						@endif
+					</div>
 					
 				  </div>
 				  <div class="card-body">

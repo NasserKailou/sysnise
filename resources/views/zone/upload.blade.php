@@ -16,6 +16,7 @@
 		      <div class="modal-body">
 		     	<form  action="{{ route('zones.upload') }}" method="POST" enctype="multipart/form-data">
 					@csrf
+					<p class="text-muted small">Partez du fichier obtenu avec « Exporter ». Pour ajouter une zone, créez une ligne avec un <strong>id</strong> nouveau (ex. n1), laissez <strong>id_systeme</strong> vide et mettez dans <strong>zone_id</strong> l'id de sa zone parente.</p>
 					<div class="form-group">
 						<label for="fichier">Selectionner le fichier <span class="text-danger">*</span></label>
 						<br/>

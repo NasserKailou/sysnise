@@ -1,82 +1,80 @@
 <?php
 
 namespace App\Imports;
+
+use App\Imports\Concerns\ValideArbre;
 use App\Models\Zone;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Illuminate\Support\Collection;
-use App\Imports\Concerns\ValideArbre;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class ZonesImport implements ToCollection, WithHeadingRow
+/**
+ * Import des zones (première feuille). « id » et « zone_id » relient les lignes du fichier entre elles.
+ *
+ * Une ligne désigne une zone existante par « id_systeme » (rempli par l'export), sinon par son
+ * libellé sous le même parent. Les autres lignes créent de nouvelles zones. Tout ou rien.
+ */
+class ZonesImport implements ToCollection, WithHeadingRow, WithMultipleSheets
 {
     use ValideArbre;
 
-    
-    /**
-     * Tableau de correspondance entre
-     * l'id du fichier Excel et l'id réel en base
-     */
-    protected array $idMap = [];
+    public int $ajoutees = 0;
 
-    public function __construct()
+    public int $modifiees = 0;
+
+    public int $inchangees = 0;
+
+    public function sheets(): array
     {
-        
+        return [0 => $this];
     }
 
-    public function collection(Collection $rows)
+    public function collection(Collection $rows): void
     {
         $rows = $this->controler($rows, 'zone_id', [
+            'id_systeme' => ['nullable', 'integer', 'distinct', \App\Support\Regle::existe('zones')],
+            'code' => ['nullable', 'max:255'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'niveau' => ['nullable', 'integer', 'min:0'],
+            'niveau' => ['required', 'integer', 'min:0'],
         ]);
 
         DB::transaction(function () use ($rows) {
+            /** @var array<string,int> correspondance identifiant du fichier => identifiant en base */
+            $correspondance = [];
 
-            /**
-             * Étape 1 : insertion des éléments racines
-             * (cadre_logique_id vide dans le fichier Excel)
-             */
-            foreach ($rows as $row) {
-                if (empty($row['zone_id'])) {
-                    $zone = Zone::create([
-                        'intitule' => $row['intitule'],
-						'code' => $row['code'],
-						'latitude' => $row['latitude'],
-						'longitude' => $row['longitude'],
-						'niveau' => $row['niveau'],
-                        'zone_id' => null,
-                    ]);
+            // Les parents précèdent toujours leurs enfants (tri fait par controler)
+            foreach ($rows as $ligne) {
+                $parent = (string) ($ligne['zone_id'] ?? '') === '' ? null : $correspondance[(string) $ligne['zone_id']];
 
-                    // mémorisation de la correspondance
-                    $this->idMap[$row['id']] = $zone->id;
-
-                }
-            }
-
-            /**
-             * Étape 2 : insertion des enfants
-             */
-            foreach ($rows as $row) {
-                if (!empty($row['zone_id'])) {
-                    $parentExcelId = $row['zone_id'];
-
-                    if (!isset($this->idMap[$parentExcelId])) {
-                        throw new \Exception("Parent non trouvé pour la ligne : {$row['intitule']}");
+                $valeurs = ['intitule' => trim((string) $ligne['intitule']), 'niveau' => (int) $ligne['niveau'], 'zone_id' => $parent];
+                // Une colonne absente du fichier ne vide pas la donnée existante
+                foreach (['code', 'latitude', 'longitude'] as $champ) {
+                    if ($ligne->has($champ)) {
+                        $valeurs[$champ] = $ligne[$champ] === '' ? null : $ligne[$champ];
                     }
-
-                    $zone = Zone::create([
-                        'intitule' => $row['intitule'],
-						'code' => $row['code'],
-						'latitude' => $row['latitude'],
-						'longitude' => $row['longitude'],
-						'niveau' => $row['niveau'],
-                        'zone_id' => $this->idMap[$parentExcelId],
-                    ]);
-
-                    $this->idMap[$row['id']] = $zone->id;
                 }
+
+                $zone = empty($ligne['id_systeme'])
+                    ? Zone::where('intitule', $valeurs['intitule'])->where('zone_id', $parent)->first()
+                    : Zone::findOrFail((int) $ligne['id_systeme']);
+
+                if ($zone === null) {
+                    $zone = Zone::create($valeurs);
+                    $this->ajoutees++;
+                } else {
+                    $zone->fill($valeurs);
+                    if ($zone->isDirty()) {
+                        $zone->save();
+                        $this->modifiees++;
+                    } else {
+                        $this->inchangees++;
+                    }
+                }
+
+                $correspondance[(string) $ligne['id']] = (int) $zone->id;
             }
         });
     }
