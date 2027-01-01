@@ -33,7 +33,7 @@ final class Menu
             ['titre' => 'Espace de travail', 'entrees' => [
                 self::entree('Choix du module', 'grille', 'modules.choix'),
                 self::entree('Tableau de bord', 'barres', 'tableau_bord.global', ['tableau_bord.*']),
-                self::entree('Ancien tableau de bord', 'horloge', 'dashboard.index', ['dashboard.*']),
+                //self::entree('Ancien tableau de bord', 'horloge', 'dashboard.index', ['dashboard.*']),
             ]],
             ['titre' => 'Modules', 'entrees' => [
                 self::entree('1. Cadres stratégiques', 'cible', 'modules.cadres'),
