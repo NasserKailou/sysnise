@@ -6,6 +6,7 @@ use App\Models\CadreDeveloppement;
 use App\Models\User;
 use App\Support\Access\AccessManager;
 use App\Support\Perimetre;
+use App\Support\VisiteurPublic;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -40,10 +41,20 @@ class SynchronisationService
         $this->tableauBord = new TableauBordService($this->perimetre);
     }
 
+    private function anonyme(): bool
+    {
+        return $this->user instanceof VisiteurPublic;
+    }
+
+    private function peutLire(string $route): bool
+    {
+        return $this->anonyme() || $this->acces->peutOuvrir($this->user, $route);
+    }
+
     public function autorisee(string $collection): bool
     {
         foreach (self::COLLECTIONS[$collection] as $route) {
-            if (! $this->acces->peutOuvrir($this->user, $route)) {
+            if (! $this->peutLire($route)) {
                 return false;
             }
         }
@@ -155,7 +166,7 @@ class SynchronisationService
             return $this->memo['suivi'];
         }
         $cadres = $this->listeCadres()->keys();
-        if ($this->acces->peutOuvrir($this->user, 'api.v1.projets.index')) {
+        if ($this->peutLire('api.v1.projets.index')) {
             $cadres = $cadres->merge($this->listeProjets()->pluck('cadre_developpement_id')->filter());
         }
 
@@ -200,6 +211,9 @@ class SynchronisationService
             ->leftJoin('zones as z', 'z.id', '=', 'd.zone_id')
             ->leftJoin('source_indicateurs as s', 's.id', '=', 'd.source_indicateur_id')
             ->whereIn('d.indicateur_id', $ids)->whereNull('d.deleted_on')
+            // Sans compte : ni valeurs rejetées, ni réalisations non validées.
+            ->when($this->anonyme(), fn ($q) => $q->where('d.statut', '<>', 'rejete')
+                ->where(fn ($w) => $w->where('d.nature_donnee_id', '<>', 2)->orWhere('d.statut', 'valide')))
             ->get(['d.id', 'd.indicateur_id', 'd.nature_donnee_id as nature', 'd.valeur', 'd.statut', 'd.commentaire_rejet',
                 'pe.intitule as periode', 'z.intitule as zone', 's.intitule as source'])
             ->keyBy('id')
@@ -209,7 +223,7 @@ class SynchronisationService
                 'valeur' => $this->nombre($v->valeur),
                 'texte' => is_numeric($v->valeur) ? null : $v->valeur,
                 'statut' => $v->statut,
-                'motif' => $v->commentaire_rejet,
+                'motif' => $this->anonyme() ? null : $v->commentaire_rejet,
                 'periode' => $v->periode,
                 'zone' => $v->zone,
                 'source' => $v->source,
@@ -253,7 +267,7 @@ class SynchronisationService
 
             return [
                 'id' => $id,
-                'contact' => $p->contact,
+                'contact' => $this->anonyme() ? null : $p->contact,
                 'priorite' => $p->priorite,
                 'cadre' => $p->cadre,
                 'cadre_id' => $p->cadre_developpement_id,

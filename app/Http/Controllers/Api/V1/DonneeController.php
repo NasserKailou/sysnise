@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Support\VisiteurPublic;
 use App\Http\Controllers\Controller;
 use App\Models\DonneeIndicateur;
 use App\Services\DonneeIndicateurService;
@@ -21,11 +22,21 @@ class DonneeController extends Controller
             'par_page' => ['nullable', 'integer', 'between:1,200'],
         ]);
         $requete = DonneeIndicateur::with('desagregations:id,intitule')->orderByDesc('updated_at');
+        if ($request->user() instanceof VisiteurPublic) {
+            // Sans compte : ni valeurs rejetées, ni réalisations non validées, ni motifs.
+            $requete->where('statut', '<>', 'rejete')
+                ->where(fn ($q) => $q->where('nature_donnee_id', '<>', 2)->orWhere('statut', 'valide'));
+        }
         foreach (['indicateur_id', 'zone_id', 'periode_id', 'nature_donnee_id', 'statut'] as $champ) {
             $requete->when($filtres[$champ] ?? null, fn ($q, $v) => $q->where($champ, $v));
         }
 
-        return response()->json($requete->paginate($filtres['par_page'] ?? 50));
+        $page = $requete->paginate($filtres['par_page'] ?? 50);
+        if ($request->user() instanceof VisiteurPublic) {
+            $page->getCollection()->each->makeHidden('commentaire_rejet');
+        }
+
+        return response()->json($page);
     }
 
     /** Envoi groupé (synchronisation d'une collecte hors ligne) : tout ou rien. */

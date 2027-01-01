@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Services\SynchronisationService;
 use App\Support\Access\AccessManager;
+use App\Support\VisiteurPublic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -19,8 +20,13 @@ class SynchronisationController extends Controller
         $service = new SynchronisationService($request->user(), $acces);
         $etat = [];
         foreach (array_keys(SynchronisationService::COLLECTIONS) as $nom) {
-            $lignes = $service->collection($nom);
-            Cache::put($this->cle($request, $nom), $lignes, now()->addMinutes(5));
+            if ($this->anonyme($request)) {
+                // Un seul calcul partagé par tous les visiteurs, au plus toutes les 2 minutes.
+                $lignes = Cache::remember($this->cle($request, $nom), 120, fn () => $service->collection($nom));
+            } else {
+                $lignes = $service->collection($nom);
+                Cache::put($this->cle($request, $nom), $lignes, now()->addMinutes(5));
+            }
             $etat[$nom] = ['empreinte' => SynchronisationService::empreinte($lignes), 'nombre' => count($lignes)];
         }
 
@@ -62,9 +68,16 @@ class SynchronisationController extends Controller
         ]);
     }
 
+    private function anonyme(Request $request): bool
+    {
+        return $request->user() instanceof VisiteurPublic;
+    }
+
     private function cle(Request $request, string $collection): string
     {
-        return 'sync:' . $request->attributes->get('jeton_api')->getKey() . ':' . $collection;
+        $qui = $this->anonyme($request) ? 'public' : $request->attributes->get('jeton_api')->getKey();
+
+        return 'sync:' . $qui . ':' . $collection;
     }
 
     private function compresser(Request $request, array $contenu): JsonResponse

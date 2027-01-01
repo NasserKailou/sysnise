@@ -34,6 +34,13 @@ class CheckRoutePermission
         }
 
         $route = $request->route();
+
+        // Visiteur anonyme : lecture seule (ces routes passent par « api.lecture »).
+        if ($user instanceof \App\Support\VisiteurPublic) {
+            abort_unless($request->isMethod('GET'), 403, 'Un compte est nécessaire.');
+
+            return $next($request);
+        }
         $methods = array_values(array_diff($route->methods(), ["HEAD"]));
         $key = $this->resolver->keyFor($route->getName(), $route->uri(), $methods[0] ?? "GET");
         $map = $this->access->routeMap();

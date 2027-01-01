@@ -43,6 +43,10 @@ class Perimetre
 
     public function profil(): string
     {
+        if ($this->user instanceof VisiteurPublic) {
+            return 'lecteur'; // consultation publique : tout le portefeuille, en lecture
+        }
+
         $roles = $this->user->roles()->pluck('name')->map(fn ($r) => strtolower($r))->all();
         foreach (['admin' => 'dgppd', 'dgppd' => 'dgppd', 'dep' => 'dep', 'lecteur' => 'lecteur', 'projet' => 'projet'] as $role => $profil) {
             if (in_array($role, $roles, true)) {

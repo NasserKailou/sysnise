@@ -22,6 +22,10 @@ class CadreController extends Controller
 
     public function show(CadreDeveloppement $cadre_developpement)
     {
+        if (request()->user() instanceof \App\Support\VisiteurPublic) {
+            $cadre_developpement->makeHidden('user_id');
+        }
+
         return response()->json($cadre_developpement);
     }
 

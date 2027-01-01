@@ -1,5 +1,9 @@
 # API SysNISE pour les applications mobiles
 
+**Lecture sans compte.** Avec `SYSNISE_API_PUBLIQUE=true` (défaut), les routes de lecture (et `sync/lignes`)
+répondent sans jeton : tout le portefeuille, sans valeurs rejetées, réalisations non validées, motifs de rejet
+ni contacts. La saisie, la validation et la suppression exigent toujours un jeton.
+
 Base : `https://<serveur>/api/v1` — JSON. Envoyer `Accept: application/json`.
 
 ## Authentification

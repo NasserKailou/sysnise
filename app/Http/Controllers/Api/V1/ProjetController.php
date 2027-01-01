@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Support\VisiteurPublic;
 use App\Http\Controllers\Controller;
 use App\Models\Projet;
 use App\Services\TableauBordService;
@@ -18,9 +19,14 @@ class ProjetController extends Controller
 
     public function show(Projet $projet)
     {
-        return response()->json($projet->load([
+        $projet->load([
             'statutProjet', 'secteurs:id,intitule', 'bailleurs:id,intitule', 'zoneInterventions:id,intitule',
-        ]));
+        ]);
+        if (request()->user() instanceof VisiteurPublic) {
+            $projet->makeHidden(['contact', 'user_id', 'rapport_rempli_par']);
+        }
+
+        return response()->json($projet);
     }
 
     public function tableauDeBord(Request $request)
@@ -28,13 +34,19 @@ class ProjetController extends Controller
         $service = new TableauBordService(Perimetre::pour($request->user()));
         $synthese = $service->synthese($service->projets());
 
-        return response()->json(['synthese' => $synthese, 'a_traiter' => $service->aTraiter($synthese)]);
+        // Les tâches à traiter sont internes : jamais sans compte.
+        $aTraiter = $request->user() instanceof VisiteurPublic ? [] : $service->aTraiter($synthese);
+
+        return response()->json(['synthese' => $synthese, 'a_traiter' => $aTraiter]);
     }
 
     public function tableauDeBordProjet(Request $request, int $projet)
     {
         $donnees = (new TableauBordService(Perimetre::pour($request->user())))->projet($projet);
         abort_if($donnees === null, 404, 'Projet introuvable ou hors de votre périmètre.');
+        if ($request->user() instanceof VisiteurPublic) {
+            unset($donnees['projet']->contact, $donnees['projet']->user_id, $donnees['projet']->rapport_rempli_par, $donnees['rapport']);
+        }
 
         return response()->json($donnees);
     }

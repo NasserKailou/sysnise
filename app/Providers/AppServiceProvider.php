@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Route::aliasMiddleware("role", RoleMiddleware::class);
         Route::aliasMiddleware("perimetre", VerifierPerimetre::class);
         Route::aliasMiddleware("auth.api", AuthentifierApi::class);
+        Route::aliasMiddleware("api.lecture", \App\Http\Middleware\LectureApi::class);
 
         // Gate : @can("projets.update"), $user->can("projets.update"), Gate::allows(...)
         Gate::before(function ($user, string $ability) {
