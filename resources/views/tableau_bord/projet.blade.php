@@ -6,6 +6,9 @@
   $fmtDate = fn($d) => $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : '—';
   $maxAn = max(1, (float) $annees->max(fn($a) => max($a->budgetise, $a->depense)));
 @endphp
+@push('css')
+<link rel="stylesheet" href="{{ asset('css/sysnise-evaluation.css') }}?v={{ @filemtime(public_path('css/sysnise-evaluation.css')) }}">
+@endpush
 @section('content')
 <div class="sn-page">
   <div class="sn-controle">
@@ -160,6 +163,8 @@
       </tbody>
     </table></div>
   </section>
+
+  @includeWhen($evaluations !== null, 'tableau_bord._evaluations_projet')
 
   @if($interne)
   <div class="sn-grille2">

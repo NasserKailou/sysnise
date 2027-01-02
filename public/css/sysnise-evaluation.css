@@ -20,6 +20,7 @@
 .ev-corps { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ev-corps small { color: var(--sn-gris); }
 .ev-pastilles { display: flex; flex-wrap: wrap; gap: 5px; }
+.ev-corps-tb { display: flex; gap: 14px; align-items: flex-start; }
 .ev-statut { border-radius: 999px; padding: 1px 9px; font-size: 11px; font-weight: 700; background: var(--sn-pale); color: var(--sn-bleu); }
 .ev-statut.validee, .ev-statut.active { background: #e2f4e5; color: #086a1a; }
 .ev-statut.soumise { background: #fdeed7; color: #9a560c; }

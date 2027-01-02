@@ -1,5 +1,8 @@
 @extends('layouts.app')
 @php($P = \App\Support\Performance::class)
+@push('css')
+<link rel="stylesheet" href="{{ asset('css/sysnise-evaluation.css') }}?v={{ @filemtime(public_path('css/sysnise-evaluation.css')) }}">
+@endpush
 @section('content')
 <div class="sn-page">
   <div class="sn-controle">
@@ -48,6 +51,8 @@
     </section>
   </div>
 
+  @includeWhen($evaluations !== null, 'tableau_bord._evaluations_global')
+
   @if($qualite)
   <section class="sn-panneau">
     <h2>Qualité des données par ministère</h2>
@@ -65,7 +70,7 @@
     <h2>Projets du périmètre</h2>
     <p class="sn-aide">Cliquer sur un projet ouvre son tableau de bord</p>
     <div class="sn-tableau"><table>
-      <thead><tr><th>Projet</th><th>Tutelle</th><th>Statut</th><th class="r">Coût (Mds)</th><th>Décaissement</th><th>Temps consommé</th><th>Alerte</th></tr></thead>
+      <thead><tr><th>Projet</th><th>Tutelle</th><th>Statut</th><th class="r">Coût (Mds)</th><th>Décaissement</th><th>Temps consommé</th>@if($evaluations !== null)<th>Évaluation ex ante</th>@endif<th>Alerte</th></tr></thead>
       <tbody>
       @forelse($projets as $p)
         <tr>
@@ -75,10 +80,18 @@
           <td class="r num">{{ $P::milliards($p->cout) }}</td>
           <td><div class="sn-prog"><x-sn.barre :pct="$p->decaissement" :perf="$p->perf" /><span class="num">{{ $P::nombre($p->decaissement) }} %</span></div></td>
           <td><div class="sn-prog"><x-sn.barre :pct="$p->temps" :neutre="true" /><span class="num">{{ $p->temps === null ? '—' : $P::nombre($p->temps) . ' %' }}</span></div></td>
+          @if($evaluations !== null)
+            @php($e = $evaluations['par_projet'][$p->id] ?? null)
+            <td>
+              @if(!$e)<span class="sn-tag">Non évalué</span>
+              @elseif($e->statut === 'validee')<span class="ev-classe" style="--c: {{ $e->classe?->couleur ?? '#8c99b3' }}" title="{{ $e->classe?->libelle }}">{{ $P::nombre($e->pourcentage) }} %</span>
+              @else<span class="ev-statut {{ $e->statut }}">{{ \App\Models\Evaluation::STATUTS[$e->statut] }}</span>@endif
+            </td>
+          @endif
           <td>@if($p->alerte)<span class="sn-tag {{ $p->alerte[0] }}">{{ $p->alerte[1] }}</span>@else <span class="sn-tag">Aucune</span> @endif</td>
         </tr>
       @empty
-        <tr><td colspan="7">Aucun projet dans votre périmètre.</td></tr>
+        <tr><td colspan="{{ $evaluations !== null ? 8 : 7 }}">Aucun projet dans votre périmètre.</td></tr>
       @endforelse
       </tbody>
     </table></div>
