@@ -62,7 +62,7 @@
                 <select name="cadre_developpement_id" class="form-select">
                     <option value="">— Choisir —</option>
                     @foreach ($cadres as $c)
-                        <option value="{{ $c->id }}" @selected(old('cadre_developpement_id', $preselection['cadre']) == $c->id)>{{ $c->intitule }}</option>
+                        <option value="{{ $c->id }}" @selected(old('cadre_developpement_id', $preselection['cadre']) == $c->id)>{{ $c->intitule }}{{ $c->annee_debut ? ' (' . $c->annee_debut . '–' . $c->annee_fin . ')' : '' }}</option>
                     @endforeach
                 </select>
             </label>

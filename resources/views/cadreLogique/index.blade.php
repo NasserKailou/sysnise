@@ -34,7 +34,7 @@
             <div class="cr-chiffres" id="crChiffres"></div>
         </div>
         <div class="cr-actions">
-            @if ($peut('evaluations.index'))
+            @if ($peut('evaluations.index') && $cadreDeveloppement->type_cadre_developpement_id == 1)
                 <a class="btn btn-sm btn-light" href="{{ route('evaluations.index', ['cadre' => $cadreDeveloppement->id]) }}"><i class="bi bi-clipboard-check"></i> Évaluer ce cadre</a>
             @endif
             @if ($peut('cadre_developpements.cadres_logiques.upload'))

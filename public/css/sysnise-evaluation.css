@@ -4,14 +4,15 @@
 .ev-barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--sn-trait); border-radius: var(--sn-r-panneau); padding: 8px 10px; }
 .ev-barre input[type=search] { flex: 1 1 220px; max-width: 360px; }
 .ev-barre select { width: auto; max-width: 100%; }
-.ev-formulaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; align-items: end; }
+/* Deux classes : le thème, chargé après, met .sn-panneau en colonne. */
+.sn-panneau.ev-formulaire { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; align-items: end; }
 .ev-formulaire label { margin: 0; font-size: 12px; font-weight: 600; color: var(--sn-gris); min-width: 0; }
 .ev-formulaire .large { grid-column: 1 / -1; }
 .ev-coche { display: flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 500; color: var(--sn-gris); }
 
 .ev-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; }
 .ev-cartes > p { grid-column: 1 / -1; }
-.ev-carte { display: flex; gap: 14px; background: #fff; border: 1px solid var(--sn-trait); border-radius: var(--sn-r-panneau); padding: 14px; color: var(--sn-encre); transition: box-shadow .15s, transform .15s; }
+.ev-carte { display: flex; text-decoration: none; gap: 14px; background: #fff; border: 1px solid var(--sn-trait); border-radius: var(--sn-r-panneau); padding: 14px; color: var(--sn-encre); transition: box-shadow .15s, transform .15s; }
 .ev-carte:hover { color: var(--sn-encre); text-decoration: none; box-shadow: 0 8px 22px rgba(16,35,94,.12); transform: translateY(-2px); }
 .ev-note, .ev-anneau { flex: none; display: grid; place-content: center; border-radius: 50%; background: radial-gradient(closest-side, #fff 76%, transparent 77%), conic-gradient(var(--c) calc(var(--p) * 1%), var(--sn-piste) 0); }
 .ev-note { width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; }
@@ -112,7 +113,7 @@
 .ev-parts { list-style: none; margin: 0; padding: 0; font-size: 12px; } .ev-parts li { margin-top: 8px; } .ev-parts li > div:first-child { display: flex; justify-content: space-between; gap: 8px; } .ev-parts b { white-space: nowrap; }
 .ev-piste { height: 7px; background: var(--sn-piste); border-radius: 999px; overflow: hidden; margin-top: 3px; }
 .ev-piste i { display: block; height: 100%; background: var(--sn-bleu); border-radius: 999px; }
-.ev-decisions { display: flex; flex-direction: column; gap: 8px; } .ev-decisions:empty { display: none; } .ev-decisions form { margin: 0; }
+.ev-decisions { display: flex; flex-direction: column; gap: 8px; } .sn-panneau.ev-decisions:empty { display: none; } .ev-decisions form { margin: 0; }
 .ev-mini { display: flex; gap: 8px; align-items: center; min-width: 150px; } .ev-mini .ev-piste { flex: 1; } .ev-mini b { white-space: nowrap; }
 
 /* Analyse financière */

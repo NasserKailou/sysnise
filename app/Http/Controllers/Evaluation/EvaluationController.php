@@ -27,6 +27,9 @@ class EvaluationController extends Controller
 {
     use ControlePerimetre;
 
+    /** type_cadre_developpement_id des cadres stratégiques (2 = cadre d'un projet ou programme). */
+    private const CADRE_STRATEGIQUE = 1;
+
     public function index(Request $request)
     {
         $evaluations = $this->visibles()->with(['grille', 'projet', 'cadre', 'classe', 'auteur'])
@@ -37,7 +40,7 @@ class EvaluationController extends Controller
             'evaluations' => $evaluations,
             'grilles' => $grilles,
             'projets' => $this->projets()->orderBy('sigle')->get(['id', 'sigle', 'intitule']),
-            'cadres' => $this->cadres(),
+            'cadres' => $this->cadres(self::CADRE_STRATEGIQUE),
             'preselection' => ['projet' => $request->integer('projet') ?: null, 'cadre' => $request->integer('cadre') ?: null],
             'breadcrumb' => 'Évaluations',
         ]);
@@ -60,7 +63,7 @@ class EvaluationController extends Controller
                 ?? throw ValidationException::withMessages(['projet_id' => 'Choisissez un projet de votre périmètre.']);
             $d['cadre_developpement_id'] = null;
         } else {
-            $objet = $this->cadres()->firstWhere('id', (int) ($d['cadre_developpement_id'] ?? 0))
+            $objet = $this->cadres(self::CADRE_STRATEGIQUE)->firstWhere('id', (int) ($d['cadre_developpement_id'] ?? 0))
                 ?? throw ValidationException::withMessages(['cadre_developpement_id' => 'Choisissez un cadre de votre périmètre.']);
             $d['projet_id'] = null;
         }
@@ -255,11 +258,12 @@ class EvaluationController extends Controller
         return $q;
     }
 
-    private function cadres(): Collection
+    private function cadres(?int $type = null): Collection
     {
         $perimetre = Perimetre::pour(auth()->user());
 
-        return CadreDeveloppement::orderBy('intitule')->get()->filter(fn ($c) => $perimetre->accedeAuCadre($c))->values();
+        return CadreDeveloppement::when($type, fn ($q) => $q->where('type_cadre_developpement_id', $type))
+            ->orderBy('intitule')->get()->filter(fn ($c) => $perimetre->accedeAuCadre($c))->values();
     }
 
     private function visibles(): Builder
