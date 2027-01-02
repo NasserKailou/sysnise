@@ -67,7 +67,12 @@
   @endif
 
   <section class="sn-panneau">
-    <h2>Projets du périmètre</h2>
+    <div class="sn-ligne">
+      <h2>Projets du périmètre</h2>
+      @if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'projets.export_tous') && $projets->count())
+        <a class="btn btn-sm btn-outline-primary" href="{{ route('projets.export_tous') }}"><i class="bi bi-file-earmark-excel"></i> Exporter en Excel</a>
+      @endif
+    </div>
     <p class="sn-aide">Cliquer sur un projet ouvre son tableau de bord</p>
     <div class="sn-tableau"><table>
       <thead><tr><th>Projet</th><th>Tutelle</th><th>Statut</th><th class="r">Coût (Mds)</th><th>Décaissement</th><th>Temps consommé</th>@if($evaluations !== null)<th>Évaluation ex ante</th>@endif<th>Alerte</th></tr></thead>

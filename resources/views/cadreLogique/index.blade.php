@@ -37,6 +37,9 @@
             @if ($peut('evaluations.index') && $cadreDeveloppement->type_cadre_developpement_id == 1)
                 <a class="btn btn-sm btn-light" href="{{ route('evaluations.index', ['cadre' => $cadreDeveloppement->id]) }}"><i class="bi bi-clipboard-check"></i> Évaluer ce cadre</a>
             @endif
+            @if ($peut('cadre_developpements.export'))
+                <a class="btn btn-sm btn-light" href="{{ route('cadre_developpements.export', $cadreDeveloppement) }}"><i class="bi bi-file-earmark-excel"></i> Exporter en Excel</a>
+            @endif
             @if ($peut('cadre_developpements.cadres_logiques.upload'))
                 <button type="button" class="btn btn-sm btn-light" data-fenetre="{{ route('cadre_developpements.cadres_logiques.showUploadForm', $cadreDeveloppement) }}"><i class="bi bi-upload"></i> Importer le cadre</button>
             @endif

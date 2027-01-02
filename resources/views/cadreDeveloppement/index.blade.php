@@ -7,9 +7,14 @@
             <div class="form-section">
                 <div class="section-title d-flex justify-content-between">
                     <span>Liste des cadres de développement</span>
-                    <a href="{{ url('/cadre_developpements/create/') }}" class="btn btn-primary btn-sm">
-                        <i class="fa fa-plus"></i> Nouveau
-                    </a>
+                    <span class="d-flex gap-2 flex-wrap">
+                        @if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'cadre_developpements.export_tous'))
+                            <a href="{{ route('cadre_developpements.export_tous') }}" class="btn btn-outline-success btn-sm"><i class="fa fa-file-excel"></i> Exporter tous les cadres</a>
+                        @endif
+                        <a href="{{ url('/cadre_developpements/create/') }}" class="btn btn-primary btn-sm">
+                            <i class="fa fa-plus"></i> Nouveau
+                        </a>
+                    </span>
                 </div>
 
                 <div class="table-responsive">
@@ -41,6 +46,12 @@
                                     <a href="{{ route('cadre_developpements.edit', $cadre->id) }}" class="btn btn-success btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Modifier">
                                         <i class="fa fa-pen"></i>
                                     </a>
+
+                                    @if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'cadre_developpements.export'))
+                                    <a href="{{ route('cadre_developpements.export', $cadre->id) }}" class="btn btn-outline-success btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Exporter toutes les données en Excel">
+                                        <i class="fa fa-file-excel"></i>
+                                    </a>
+                                    @endif
 
                                     <a href="{{ route('export_cadre_data_template', $cadre->id) }}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" data-bs-placement="top" title="Télécharger modèle de chargement">
                                         <i class="fa fa-download"></i>

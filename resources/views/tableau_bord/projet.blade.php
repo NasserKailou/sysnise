@@ -33,6 +33,7 @@
       <div style="display:flex;flex-wrap:wrap;gap:8px">
         <a class="btn btn-light btn-sm" href="{{ route('projets.show', $p->id) }}">Ouvrir la fiche projet</a>
         @if($interne)<a class="btn btn-light btn-sm" href="/donnee_indicateurs/parametreSaisie">Saisir le suivi</a>@endif
+        @if(app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'projets.export'))<a class="btn btn-light btn-sm" href="{{ route('projets.export', $p->id) }}"><i class="bi bi-file-earmark-excel"></i> Exporter en Excel</a>@endif
       </div>
     </x-slot:apres>
   </x-sn.bandeau>

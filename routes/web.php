@@ -26,6 +26,7 @@ Route::middleware(['auth', 'route.permission', 'perimetre'])->group(function () 
     require __DIR__.'/web/projets.php';
     require __DIR__.'/web/donnees.php';
     require __DIR__.'/web/evaluations.php';
+    require __DIR__.'/web/exports.php';
     require __DIR__.'/web/ajax.php';
 });
 
