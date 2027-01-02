@@ -51,6 +51,11 @@ final class Menu
                     self::entree('Liste des projets', 'liste', 'projets.index', ['projets.*']),
                     self::entree('Nouveau projet', 'plus', 'projets.create'),
                 ]],
+                ['libelle' => 'Évaluation', 'icone' => 'valider', 'entrees' => [
+                    self::entree('Évaluations', 'liste', 'evaluations.index', ['evaluations.*']),
+                    self::entree('Classement', 'barres', 'evaluations.classement.index', ['evaluations.classement.*']),
+                    self::entree('Grilles d’évaluation', 'grille', 'grilles_evaluation.index', ['grilles_evaluation.*']),
+                ]],
                 ['libelle' => 'Données', 'icone' => 'importer', 'entrees' => [
                     self::entree('Saisie de données', 'crayon', 'donnee_indicateurs.create'),
                     self::entree('Saisie des réalisations', 'grille', 'donneeIndicateur.parametreSaisie.form', ['donneeIndicateur.parametreSaisie*', 'donneeIndicateur.matriceSaisie*']),

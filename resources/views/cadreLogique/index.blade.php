@@ -34,6 +34,9 @@
             <div class="cr-chiffres" id="crChiffres"></div>
         </div>
         <div class="cr-actions">
+            @if ($peut('evaluations.index'))
+                <a class="btn btn-sm btn-light" href="{{ route('evaluations.index', ['cadre' => $cadreDeveloppement->id]) }}"><i class="bi bi-clipboard-check"></i> Évaluer ce cadre</a>
+            @endif
             @if ($peut('cadre_developpements.cadres_logiques.upload'))
                 <button type="button" class="btn btn-sm btn-light" data-fenetre="{{ route('cadre_developpements.cadres_logiques.showUploadForm', $cadreDeveloppement) }}"><i class="bi bi-upload"></i> Importer le cadre</button>
             @endif

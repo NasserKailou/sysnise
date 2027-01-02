@@ -28,6 +28,7 @@ class SauvegardeBase
 
     /** Référentiels, conservés sauf réinitialisation complète. */
     private const REFERENTIELS = [
+        'evaluation_grilles', 'evaluation_classes', 'evaluation_rubriques', 'evaluation_criteres', 'evaluation_modalites',
         'bailleurs', 'categorie_depenses', 'commentaire_valeur_indicateurs', 'desagregations', 'devises', 'etudes',
         'nature_donnees', 'nature_financements', 'periodes', 'population_cibles', 'priorites', 'secteurs',
         'source_financements', 'source_indicateurs', 'statut_activites', 'statut_budgets', 'statut_financements',

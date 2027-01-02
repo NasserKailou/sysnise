@@ -33,6 +33,7 @@
 				  <li><a class="dropdown-item" href="{{ route('projets.clotureProjets', ['projet' => $projet->id]) }}">Clôture</a></li>
 				  
 				</ul>
+			  @if (app(\App\Support\Access\AccessManager::class)->peutOuvrir(auth()->user(), 'evaluations.index'))<a href="{{ route('evaluations.index', ['projet' => $projet->id]) }}" class="btn btn-outline-primary">Évaluer</a>@endif
 			  
 			</div>
 			
